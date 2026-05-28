@@ -1,0 +1,20 @@
+<?php
+
+namespace Yezper\LaravelCustomFields\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateCustomFieldsRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'custom_fields' => ['required', 'array'],
+        ];
+    }
+}

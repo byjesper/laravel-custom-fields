@@ -1,0 +1,72 @@
+<?php
+
+namespace Yezper\LaravelCustomFields;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Yezper\LaravelCustomFields\Commands\InstallCommand;
+use Yezper\LaravelCustomFields\Commands\RebuildIndexCommand;
+use Yezper\LaravelCustomFields\Commands\SetupTeamsCommand;
+use Yezper\LaravelCustomFields\Commands\SetupTenancyCommand;
+use Yezper\LaravelCustomFields\Observers\CustomFieldIndexObserver;
+use Yezper\LaravelCustomFields\Services\ConfigContextResolver;
+use Yezper\LaravelCustomFields\Services\ContextResolver;
+use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+
+class CustomFieldsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/custom-fields.php', 'custom-fields');
+
+        $this->app->singleton(ContextResolver::class, ConfigContextResolver::class);
+        $this->app->singleton(CustomFieldTypeRegistry::class, fn (): CustomFieldTypeRegistry => CustomFieldTypeRegistry::fromConfig());
+    }
+
+    public function boot(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/../config/custom-fields.php' => config_path('custom-fields.php'),
+            ], 'custom-fields-config');
+
+            $this->publishesMigrations([
+                __DIR__.'/../database/migrations' => database_path('migrations'),
+            ], 'custom-fields-migrations');
+
+            $this->commands([
+                InstallCommand::class,
+                SetupTenancyCommand::class,
+                SetupTeamsCommand::class,
+                RebuildIndexCommand::class,
+            ]);
+        }
+
+        $this->registerEntityObservers();
+        $this->registerApiRoutes();
+    }
+
+    private function registerEntityObservers(): void
+    {
+        foreach (config('custom-fields.entities.models', []) as $modelClass) {
+            if (! is_a($modelClass, Model::class, true)) {
+                continue;
+            }
+
+            $modelClass::observe(CustomFieldIndexObserver::class);
+        }
+    }
+
+    private function registerApiRoutes(): void
+    {
+        if (! config('custom-fields.api.enabled', false)) {
+            return;
+        }
+
+        Route::prefix(config('custom-fields.api.prefix', 'api/custom-fields'))
+            ->as(config('custom-fields.api.name_prefix', 'custom-fields.'))
+            ->middleware(config('custom-fields.api.middleware', ['api']))
+            ->group(__DIR__.'/../routes/api.php');
+    }
+}

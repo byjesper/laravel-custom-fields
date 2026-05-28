@@ -1,0 +1,69 @@
+<?php
+
+namespace Yezper\LaravelCustomFields\Services;
+
+use InvalidArgumentException;
+use Yezper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
+use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+
+class CustomFieldTypeRegistry
+{
+    /** @param array<string, CustomFieldTypeHandler> $handlers */
+    public function __construct(
+        protected array $handlers = [],
+        protected array $aliases = [],
+    ) {}
+
+    public static function fromConfig(): self
+    {
+        $registry = new self(aliases: config('custom-fields.types.aliases', []));
+
+        foreach (config('custom-fields.types.handlers', []) as $handlerClass) {
+            $registry->register(app($handlerClass));
+        }
+
+        return $registry;
+    }
+
+    public function register(CustomFieldTypeHandler $handler): void
+    {
+        $this->handlers[$handler->getName()] = $handler;
+    }
+
+    public function get(string $type): CustomFieldTypeHandler
+    {
+        $type = $this->normalize($type);
+
+        if (! isset($this->handlers[$type])) {
+            throw new InvalidArgumentException("Unknown custom field type: {$type}");
+        }
+
+        return $this->handlers[$type];
+    }
+
+    public function normalize(string $type): string
+    {
+        return $this->aliases[$type] ?? $type;
+    }
+
+    public function has(string $type): bool
+    {
+        return isset($this->handlers[$this->normalize($type)]);
+    }
+
+    /** @return array<string, string> */
+    public function options(): array
+    {
+        return array_map(
+            fn (CustomFieldTypeHandler $handler): string => $handler->getLabel(),
+            $this->handlers,
+        );
+    }
+
+    public function getIndexColumn(string $type, ?CustomFieldDefinition $definition = null): string
+    {
+        $definition ??= new (config('custom-fields.models.definition'))(['field_type' => $type]);
+
+        return $this->get($type)->getIndexColumn($definition);
+    }
+}
