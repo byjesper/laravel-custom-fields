@@ -4,7 +4,10 @@ namespace Yezper\LaravelCustomFields\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+use InvalidArgumentException;
 use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use Yezper\LaravelCustomFields\Support\Temporal;
 
 class UpdateCustomFieldDefinitionRequest extends FormRequest
 {
@@ -29,5 +32,46 @@ class UpdateCustomFieldDefinitionRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ];
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $fieldType = $this->input('field_type') ?? $this->existingFieldType();
+
+                if ($fieldType === null) {
+                    return;
+                }
+
+                try {
+                    Temporal::validateDefinitionRules(
+                        (string) $fieldType,
+                        $this->input('validation_rules', []),
+                        $this->input('config', []),
+                    );
+                } catch (InvalidArgumentException $e) {
+                    $validator->errors()->add('validation_rules', $e->getMessage());
+                }
+            },
+        ];
+    }
+
+    private function existingFieldType(): ?string
+    {
+        $definition = $this->route('definition');
+
+        if (! is_string($definition)) {
+            return null;
+        }
+
+        return config('custom-fields.models.definition')::query()
+            ->whereKey($definition)
+            ->value('field_type');
     }
 }

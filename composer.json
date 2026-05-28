@@ -2,7 +2,7 @@
     "name": "yezper/laravel-custom-fields",
     "description": "PostgreSQL-backed custom fields for Laravel models.",
     "type": "library",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "MIT",
     "require": {
         "php": "^8.4",
@@ -36,7 +36,10 @@
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true

@@ -2,9 +2,9 @@
 
 namespace Yezper\LaravelCustomFields\Types;
 
-use InvalidArgumentException;
 use Yezper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
 use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Yezper\LaravelCustomFields\Support\Temporal;
 use Yezper\LaravelCustomFields\Types\Concerns\ValidatesRequired;
 
 class DateType implements CustomFieldTypeHandler
@@ -32,14 +32,12 @@ class DateType implements CustomFieldTypeHandler
             return;
         }
 
-        if (! is_string($value) || strtotime($value) === false) {
-            throw new InvalidArgumentException('Value must be a valid date.');
-        }
+        Temporal::validateDate($value, $definition);
     }
 
     public function cast(mixed $value, ?CustomFieldDefinition $definition = null): mixed
     {
-        return $value === null ? null : (string) $value;
+        return $value === null ? null : Temporal::normalizeDate($value);
     }
 
     public function getIndexColumn(?CustomFieldDefinition $definition = null): string
