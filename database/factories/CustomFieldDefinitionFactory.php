@@ -16,8 +16,8 @@ class CustomFieldDefinitionFactory extends Factory
     public function definition(): array
     {
         return [
-            'entity_type' => 'test_entity',
-            'field_name' => fake()->unique()->slug(2, '_'),
+            'entity_type' => $this->defaultEntityType(),
+            'field_name' => fake()->unique()->regexify('[a-z][a-z0-9_]{11}'),
             'field_label' => ['en' => fake()->words(2, true)],
             'field_type' => 'string',
             'config' => [],
@@ -29,5 +29,12 @@ class CustomFieldDefinitionFactory extends Factory
             'sort_order' => 0,
             'is_active' => true,
         ];
+    }
+
+    private function defaultEntityType(): string
+    {
+        $entityType = config('custom-fields.entities.enabled.0');
+
+        return is_string($entityType) && $entityType !== '' ? $entityType : 'test_entity';
     }
 }
