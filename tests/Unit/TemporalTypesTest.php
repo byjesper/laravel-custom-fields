@@ -1,0 +1,96 @@
+<?php
+
+use Carbon\CarbonImmutable;
+use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Yezper\LaravelCustomFields\Support\Temporal;
+use Yezper\LaravelCustomFields\Types\DateRangeType;
+use Yezper\LaravelCustomFields\Types\DateTimeType;
+use Yezper\LaravelCustomFields\Types\DateType;
+use Yezper\LaravelCustomFields\Types\TimeRangeType;
+use Yezper\LaravelCustomFields\Types\TimeType;
+
+afterEach(function (): void {
+    CarbonImmutable::setTestNow();
+});
+
+it('validates date fixed and relative bounds', function (): void {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-05-28 12:00:00', 'UTC'));
+
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'starts_on',
+        'field_type' => 'date',
+        'validation_rules' => [
+            'min' => ['type' => 'relative', 'anchor' => 'today', 'offset' => -7, 'unit' => 'days'],
+            'max' => ['type' => 'fixed', 'value' => '2026-06-30'],
+        ],
+    ]);
+
+    (new DateType)->validate('2026-05-28', $definition);
+
+    expect(fn () => (new DateType)->validate('2026-05-01', $definition))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('validates datetime relative bounds', function (): void {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-05-28 12:00:00', 'UTC'));
+
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'completed_at',
+        'field_type' => 'datetime',
+        'validation_rules' => [
+            'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -2, 'unit' => 'hours'],
+            'max' => ['type' => 'relative', 'anchor' => 'now', 'offset' => 30, 'unit' => 'minutes'],
+        ],
+    ]);
+
+    (new DateTimeType)->validate('2026-05-28 11:00:00', $definition);
+
+    expect(fn () => (new DateTimeType)->validate('2026-05-28 09:00:00', $definition))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('validates time bounds and step minutes', function (): void {
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'starts_at',
+        'field_type' => 'time',
+        'config' => ['step_minutes' => 15],
+        'validation_rules' => [
+            'min' => ['type' => 'fixed', 'value' => '08:00'],
+            'max' => ['type' => 'fixed', 'value' => '10:00'],
+        ],
+    ]);
+
+    (new TimeType)->validate('08:30', $definition);
+
+    expect(fn () => (new TimeType)->validate('08:10', $definition))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('casts date range values into the canonical json shape', function (): void {
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'valid_between',
+        'field_type' => 'date_range',
+        'validation_rules' => [],
+    ]);
+
+    expect((new DateRangeType)->cast(['start' => '2026-06-01', 'end' => '2026-06-30'], $definition))
+        ->toBe(['start' => '2026-06-01', 'end' => '2026-06-30']);
+});
+
+it('supports explicitly allowed overnight time ranges', function (): void {
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'availability',
+        'field_type' => 'time_range',
+        'config' => ['allow_overnight' => true],
+        'validation_rules' => [],
+    ]);
+
+    expect((new TimeRangeType)->cast(['start' => '22:00', 'end' => '06:00'], $definition))
+        ->toBe(['start' => '22:00:00', 'end' => '06:00:00']);
+});
+
+it('rejects malformed temporal definition rules', function (): void {
+    expect(fn () => Temporal::validateDefinitionRules('date', [
+        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -1, 'unit' => 'days'],
+    ]))->toThrow(InvalidArgumentException::class);
+});

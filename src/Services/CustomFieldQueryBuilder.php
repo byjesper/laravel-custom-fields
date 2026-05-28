@@ -4,6 +4,7 @@ namespace Yezper\LaravelCustomFields\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class CustomFieldQueryBuilder
 {
@@ -19,9 +20,7 @@ class CustomFieldQueryBuilder
         $registry = app(CustomFieldTypeRegistry::class);
         $handler = $registry->get($definition->field_type);
         $column = $handler->getIndexColumn($definition);
-        $casted = $operator === 'range'
-            ? $value
-            : app(CustomFieldSyncService::class)->formatForColumn($handler->cast($value, $definition), $column);
+        $casted = $this->castValue($operator, $value, $definition, $column);
         $table = $query->getModel()->getTable();
 
         return $query->whereExists(
@@ -31,6 +30,7 @@ class CustomFieldQueryBuilder
                 $entityType,
                 $definition->id,
                 $column,
+                $definition,
                 $operator,
                 $casted,
                 $table,
@@ -48,12 +48,16 @@ class CustomFieldQueryBuilder
         return $query;
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     private function buildSubquery(
         QueryBuilder $sub,
         array $context,
         string $entityType,
         string $definitionId,
         string $column,
+        CustomFieldDefinition $definition,
         string $operator,
         mixed $casted,
         string $table,
@@ -81,12 +85,135 @@ class CustomFieldQueryBuilder
             'like' => $sub->where("{$indexTable}.{$column}", 'like', "%{$casted}%"),
             'contains' => $sub->whereRaw("{$indexTable}.{$column} @> ?::jsonb", [json_encode(is_array($casted) ? $casted : [$casted])]),
             'range' => $sub->whereBetween("{$indexTable}.{$column}", is_array($casted) ? $casted : [$casted, $casted]),
+            'range_contains' => $this->whereRangeContains($sub, $indexTable, $column, $definition, $casted),
+            'range_overlaps' => $this->whereRangeOverlaps($sub, $indexTable, $column, $definition, $casted),
+            'range_within' => $this->whereRangeWithin($sub, $indexTable, $column, $definition, $casted),
             default => $sub->where("{$indexTable}.{$column}", '=', $casted),
         };
 
         return $sub;
     }
 
+    private function castValue(string $operator, mixed $value, CustomFieldDefinition $definition, string $column): mixed
+    {
+        $handler = app(CustomFieldTypeRegistry::class)->get($definition->field_type);
+        $sync = app(CustomFieldSyncService::class);
+
+        if ($operator === 'range') {
+            $values = is_array($value) ? array_values($value) : [$value, $value];
+
+            return array_map(
+                fn (mixed $rangeValue): mixed => $sync->formatForColumn($handler->cast($rangeValue, $definition), $column),
+                $values,
+            );
+        }
+
+        if (in_array($operator, ['range_overlaps', 'range_within'], true)) {
+            return $handler->cast($value, $definition);
+        }
+
+        if ($operator === 'range_contains') {
+            return $this->castRangePoint($value, $definition);
+        }
+
+        return $sync->formatForColumn($handler->cast($value, $definition), $column);
+    }
+
+    private function castRangePoint(mixed $value, CustomFieldDefinition $definition): string
+    {
+        $handler = app(CustomFieldTypeRegistry::class)->get(match ($definition->field_type) {
+            'date_range' => 'date',
+            'datetime_range' => 'datetime',
+            'time_range' => 'time',
+            default => $definition->field_type,
+        });
+
+        return (string) $handler->cast($value, $definition);
+    }
+
+    private function whereRangeContains(QueryBuilder $sub, string $indexTable, string $column, CustomFieldDefinition $definition, mixed $point): void
+    {
+        if ($definition->field_type === 'time_range' && $definition->getConfigValue('allow_overnight', false)) {
+            $start = "{$indexTable}.{$column}->>'start'";
+            $end = "{$indexTable}.{$column}->>'end'";
+
+            $sub->whereRaw(
+                "(({$start} <= {$end} AND {$start} <= ? AND {$end} >= ?) OR ({$start} > {$end} AND ({$start} <= ? OR {$end} >= ?)))",
+                [$point, $point, $point, $point],
+            );
+
+            return;
+        }
+
+        $sub->whereRaw(
+            "{$indexTable}.{$column}->>'start' <= ? AND {$indexTable}.{$column}->>'end' >= ?",
+            [$point, $point],
+        );
+    }
+
+    private function whereRangeOverlaps(QueryBuilder $sub, string $indexTable, string $column, CustomFieldDefinition $definition, mixed $range): void
+    {
+        $start = $range['start'];
+        $end = $range['end'];
+
+        if ($definition->field_type === 'time_range' && $definition->getConfigValue('allow_overnight', false)) {
+            $jsonStart = "{$indexTable}.{$column}->>'start'";
+            $jsonEnd = "{$indexTable}.{$column}->>'end'";
+
+            if ($start <= $end) {
+                $sub->whereRaw(
+                    "(({$jsonStart} <= {$jsonEnd} AND {$jsonStart} <= ? AND {$jsonEnd} >= ?) OR ({$jsonStart} > {$jsonEnd} AND ({$jsonStart} <= ? OR {$jsonEnd} >= ?)))",
+                    [$end, $start, $end, $start],
+                );
+            } else {
+                $sub->whereRaw(
+                    "(({$jsonStart} <= {$jsonEnd} AND ({$jsonEnd} >= ? OR {$jsonStart} <= ?)) OR ({$jsonStart} > {$jsonEnd}))",
+                    [$start, $end],
+                );
+            }
+
+            return;
+        }
+
+        $sub->whereRaw(
+            "{$indexTable}.{$column}->>'start' <= ? AND {$indexTable}.{$column}->>'end' >= ?",
+            [$end, $start],
+        );
+    }
+
+    private function whereRangeWithin(QueryBuilder $sub, string $indexTable, string $column, CustomFieldDefinition $definition, mixed $range): void
+    {
+        $start = $range['start'];
+        $end = $range['end'];
+
+        if ($definition->field_type === 'time_range' && $definition->getConfigValue('allow_overnight', false)) {
+            $jsonStart = "{$indexTable}.{$column}->>'start'";
+            $jsonEnd = "{$indexTable}.{$column}->>'end'";
+
+            if ($start <= $end) {
+                $sub->whereRaw(
+                    "{$jsonStart} <= {$jsonEnd} AND {$jsonStart} >= ? AND {$jsonEnd} <= ?",
+                    [$start, $end],
+                );
+            } else {
+                $sub->whereRaw(
+                    "(({$jsonStart} <= {$jsonEnd} AND ({$jsonStart} >= ? OR {$jsonEnd} <= ?)) OR ({$jsonStart} > {$jsonEnd} AND {$jsonStart} >= ? AND {$jsonEnd} <= ?))",
+                    [$start, $end, $start, $end],
+                );
+            }
+
+            return;
+        }
+
+        $sub->whereRaw(
+            "{$indexTable}.{$column}->>'start' >= ? AND {$indexTable}.{$column}->>'end' <= ?",
+            [$start, $end],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
     private function resolveDefinition(array $context, string $entityType, string $fieldName): mixed
     {
         $definitionClass = config('custom-fields.models.definition');

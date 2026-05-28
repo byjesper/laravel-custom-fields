@@ -16,6 +16,7 @@ use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
 
 class CustomFieldsServiceProvider extends ServiceProvider
 {
+    #[\Override]
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/custom-fields.php', 'custom-fields');

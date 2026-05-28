@@ -4,9 +4,15 @@ namespace Yezper\LaravelCustomFields\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
 
+/**
+ * @mixin CustomFieldDefinition
+ */
 class CustomFieldDefinitionResource extends JsonResource
 {
+    /** @return array<string, mixed> */
+    #[\Override]
     public function toArray(Request $request): array
     {
         return [
@@ -25,8 +31,8 @@ class CustomFieldDefinitionResource extends JsonResource
             'group_level_2' => $this->group_level_2,
             'sort_order' => $this->sort_order,
             'is_active' => $this->is_active,
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'created_at' => $this->created_at->toIso8601String(),
+            'updated_at' => $this->updated_at->toIso8601String(),
         ];
     }
 }

@@ -5,6 +5,40 @@ use Illuminate\Support\Facades\DB;
 use Tpetry\PostgresqlEnhanced\Schema\Blueprint;
 use Tpetry\PostgresqlEnhanced\Support\Facades\Schema;
 
+if (! function_exists('custom_fields_context_columns')) {
+    /** @return array<int, string> */
+    function custom_fields_context_columns(): array
+    {
+        return array_values(array_filter([
+            config('custom-fields.tenancy.enabled', false) ? config('custom-fields.tenancy.column', 'tenant_id') : null,
+            config('custom-fields.teams.enabled', false) ? config('custom-fields.teams.column', 'team_id') : null,
+        ]));
+    }
+}
+
+if (! function_exists('add_custom_fields_context_columns')) {
+    function add_custom_fields_context_columns(Blueprint $table): void
+    {
+        foreach (['tenancy', 'teams'] as $context) {
+            if (! config("custom-fields.{$context}.enabled", false)) {
+                continue;
+            }
+
+            $column = config("custom-fields.{$context}.column");
+
+            if (config("custom-fields.{$context}.type", 'uuid') === 'uuid') {
+                $definition = $table->uuid($column)->nullable();
+            } else {
+                $definition = $table->unsignedBigInteger($column)->nullable();
+            }
+
+            if (config("custom-fields.{$context}.create_foreign_keys", false)) {
+                $definition->constrained(config("custom-fields.{$context}.foreign_key_table"))->cascadeOnDelete();
+            }
+        }
+    }
+}
+
 return new class extends Migration
 {
     public function up(): void
@@ -45,36 +79,3 @@ return new class extends Migration
         Schema::dropIfExists(config('custom-fields.tables.definitions', 'custom_field_definitions'));
     }
 };
-
-if (! function_exists('custom_fields_context_columns')) {
-    function custom_fields_context_columns(): array
-    {
-        return array_values(array_filter([
-            config('custom-fields.tenancy.enabled', false) ? config('custom-fields.tenancy.column', 'tenant_id') : null,
-            config('custom-fields.teams.enabled', false) ? config('custom-fields.teams.column', 'team_id') : null,
-        ]));
-    }
-}
-
-if (! function_exists('add_custom_fields_context_columns')) {
-    function add_custom_fields_context_columns(Blueprint $table): void
-    {
-        foreach (['tenancy', 'teams'] as $context) {
-            if (! config("custom-fields.{$context}.enabled", false)) {
-                continue;
-            }
-
-            $column = config("custom-fields.{$context}.column");
-
-            if (config("custom-fields.{$context}.type", 'uuid') === 'uuid') {
-                $definition = $table->uuid($column)->nullable();
-            } else {
-                $definition = $table->unsignedBigInteger($column)->nullable();
-            }
-
-            if (config("custom-fields.{$context}.create_foreign_keys", false)) {
-                $definition->constrained(config("custom-fields.{$context}.foreign_key_table"))->cascadeOnDelete();
-            }
-        }
-    }
-}

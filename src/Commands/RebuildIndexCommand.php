@@ -2,15 +2,15 @@
 
 namespace Yezper\LaravelCustomFields\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Yezper\LaravelCustomFields\Services\CustomFieldSyncService;
 
+#[Description('Rebuild custom field index rows from model custom field value columns.')]
+#[Signature('custom-fields:rebuild-index {--entity-type=}')]
 class RebuildIndexCommand extends Command
 {
-    protected $signature = 'custom-fields:rebuild-index {--entity-type=}';
-
-    protected $description = 'Rebuild custom field index rows from model custom field value columns.';
-
     public function handle(): int
     {
         $entityType = $this->option('entity-type');

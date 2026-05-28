@@ -5,6 +5,8 @@ use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
 use Yezper\LaravelCustomFields\Models\CustomFieldIndexValue;
 use Yezper\LaravelCustomFields\Services\ConfigContextResolver;
 use Yezper\LaravelCustomFields\Types\BooleanType;
+use Yezper\LaravelCustomFields\Types\DateRangeType;
+use Yezper\LaravelCustomFields\Types\DateTimeRangeType;
 use Yezper\LaravelCustomFields\Types\DateTimeType;
 use Yezper\LaravelCustomFields\Types\DateType;
 use Yezper\LaravelCustomFields\Types\DecimalType;
@@ -15,6 +17,7 @@ use Yezper\LaravelCustomFields\Types\RelationshipType;
 use Yezper\LaravelCustomFields\Types\SelectType;
 use Yezper\LaravelCustomFields\Types\StringType;
 use Yezper\LaravelCustomFields\Types\TextType;
+use Yezper\LaravelCustomFields\Types\TimeRangeType;
 use Yezper\LaravelCustomFields\Types\TimeType;
 
 return [
@@ -49,6 +52,9 @@ return [
             DateType::class,
             DateTimeType::class,
             TimeType::class,
+            DateRangeType::class,
+            DateTimeRangeType::class,
+            TimeRangeType::class,
             SelectType::class,
             MultiSelectType::class,
             RelationshipType::class,

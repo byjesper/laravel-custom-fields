@@ -60,10 +60,13 @@ class CustomFieldIndexObserver
 
     private function cacheKey(Model $model): string
     {
-        return get_class($model).':'.$model->getKey();
+        return $model::class.':'.$model->getKey();
     }
 
-    /** @param array<string, mixed> $values */
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
     private function extractFieldValues(array $values): array
     {
         $result = [];

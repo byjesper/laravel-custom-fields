@@ -2,14 +2,14 @@
 
 namespace Yezper\LaravelCustomFields\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Publish custom fields configuration and migrations.')]
+#[Signature('custom-fields:install')]
 class InstallCommand extends Command
 {
-    protected $signature = 'custom-fields:install';
-
-    protected $description = 'Publish custom fields configuration and migrations.';
-
     public function handle(): int
     {
         $this->call('vendor:publish', [

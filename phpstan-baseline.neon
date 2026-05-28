@@ -1,0 +1,103 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Schema\\ColumnDefinition\:\:constrained\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: database/migrations/0001_01_01_000001_create_custom_field_definitions_table.php
+
+		-
+			message: '#^Possibly invalid array key type array\|bool\|float\|int\|string\.$#'
+			identifier: array.invalidKey
+			count: 1
+			path: src/Commands/RebuildIndexCommand.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Commands/RebuildIndexCommand.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Commands/RebuildIndexCommand.php
+
+		-
+			message: '#^Trait Yezper\\LaravelCustomFields\\Concerns\\HasCustomFields is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/Concerns/HasCustomFields.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Http/Controllers/CustomFieldValueController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Http/Controllers/CustomFieldValueController.php
+
+		-
+			message: '#^Unable to resolve the template type TInstance in call to method Illuminate\\Container\\Container\:\:instance\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Observers/CustomFieldIndexObserver.php
+
+		-
+			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Services/CustomFieldQueryBuilder.php
+
+		-
+			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Services/CustomFieldQueryBuilder.php
+
+		-
+			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilters\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Services/CustomFieldQueryBuilder.php
+
+		-
+			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilters\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Services/CustomFieldQueryBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$sql of method Illuminate\\Database\\Query\\Builder\:\:whereRaw\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|literal\-string, non\-falsy\-string given\.$#'
+			identifier: argument.type
+			count: 9
+			path: src/Services/CustomFieldQueryBuilder.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Types/MultiSelectType.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Types/MultiSelectType.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Types/SelectType.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Types/SelectType.php

@@ -2,9 +2,9 @@
 
 namespace Yezper\LaravelCustomFields\Types;
 
-use InvalidArgumentException;
 use Yezper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
 use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Yezper\LaravelCustomFields\Support\Temporal;
 use Yezper\LaravelCustomFields\Types\Concerns\ValidatesRequired;
 
 class TimeType implements CustomFieldTypeHandler
@@ -32,9 +32,7 @@ class TimeType implements CustomFieldTypeHandler
             return;
         }
 
-        if (! is_string($value) || ! preg_match('/^(\d{2}):(\d{2})(:\d{2})?$/', $value)) {
-            throw new InvalidArgumentException('Value must be a valid time (HH:MM or HH:MM:SS).');
-        }
+        Temporal::validateTime($value, $definition);
     }
 
     public function cast(mixed $value, ?CustomFieldDefinition $definition = null): mixed

@@ -2,7 +2,7 @@
 
 namespace Yezper\LaravelCustomFields\Models;
 
-use Database\Factories\CustomFieldDefinitionFactory;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -11,25 +11,51 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Yezper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
 
+/**
+ * @property string $id
+ * @property string|null $tenant_id
+ * @property string|null $team_id
+ * @property string $entity_type
+ * @property string $field_name
+ * @property array<string, string> $field_label
+ * @property string $field_type
+ * @property array<string, mixed> $config
+ * @property array<string, mixed> $validation_rules
+ * @property array<string, mixed>|null $conditional_visibility
+ * @property mixed $default_value
+ * @property string|null $group_level_1
+ * @property string|null $group_level_2
+ * @property int $sort_order
+ * @property bool $is_active
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property Carbon|null $deleted_at
+ */
 class CustomFieldDefinition extends Model
 {
+    /** @use HasFactory<CustomFieldDefinitionFactory> */
     use HasFactory;
+
     use HasUuids;
     use SoftDeletes;
 
     protected $guarded = [];
 
+    /** @return Factory<self> */
     protected static function newFactory(): Factory
     {
         return CustomFieldDefinitionFactory::new();
     }
 
+    #[\Override]
     public function getTable(): string
     {
         return config('custom-fields.tables.definitions', 'custom_field_definitions');
     }
 
+    #[\Override]
     protected function casts(): array
     {
         return [
@@ -43,24 +69,28 @@ class CustomFieldDefinition extends Model
         ];
     }
 
+    /** @return HasMany<CustomFieldIndexValue, $this> */
     public function indexValues(): HasMany
     {
-        return $this->hasMany(config('custom-fields.models.index_value'), 'definition_id');
+        $indexValueClass = config('custom-fields.models.index_value');
+
+        if (! is_string($indexValueClass) || ! is_a($indexValueClass, CustomFieldIndexValue::class, true)) {
+            $indexValueClass = CustomFieldIndexValue::class;
+        }
+
+        return $this->hasMany($indexValueClass, 'definition_id');
     }
 
     public function getLabel(?string $locale = null): string
     {
         $label = $this->field_label;
 
-        if (is_array($label)) {
-            $locale ??= app()->getLocale();
+        $locale ??= app()->getLocale();
 
-            return $label[$locale] ?? reset($label) ?: $this->field_name;
-        }
-
-        return (string) ($label ?: $this->field_name);
+        return $label[$locale] ?? reset($label) ?: $this->field_name;
     }
 
+    /** @return array<string, string> */
     public function getTranslations(string $key): array
     {
         $value = $this->getAttribute($key);
@@ -83,12 +113,14 @@ class CustomFieldDefinition extends Model
         return data_get($this->validation_rules, $key, $default);
     }
 
+    /** @param  Builder<self>  $query */
     #[Scope]
     public function active(Builder $query): void
     {
         $query->where('is_active', true);
     }
 
+    /** @param  Builder<self>  $query */
     #[Scope]
     public function forEntity(Builder $query, string $entityType): void
     {
