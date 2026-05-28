@@ -4,7 +4,7 @@ namespace Yezper\LaravelCustomFields\Support;
 
 class OptionLabelResolver
 {
-    /** @param array<int, array{value: string, label: array<string, string>|string}> $options */
+    /** @param array<int, array{value: string, label?: array<string, string>|string}> $options */
     public function resolveForDisplay(array $options, mixed $value, ?string $locale = null): ?string
     {
         $locale ??= app()->getLocale();
@@ -21,7 +21,10 @@ class OptionLabelResolver
         return $option === null ? $value : $this->label($option, $locale);
     }
 
-    /** @return array<string, string> */
+    /**
+     * @param  array<int, array{value: string, label?: array<string, string>|string}>  $options
+     * @return array<string, string>
+     */
     public function resolveForOptions(array $options, ?string $locale = null): array
     {
         $locale ??= app()->getLocale();
@@ -31,6 +34,7 @@ class OptionLabelResolver
             ->all();
     }
 
+    /** @param array{value: string, label?: array<string, string>|string} $option */
     private function label(array $option, string $locale): string
     {
         $label = $option['label'] ?? $option['value'];

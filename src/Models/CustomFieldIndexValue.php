@@ -2,25 +2,60 @@
 
 namespace Yezper\LaravelCustomFields\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Yezper\LaravelCustomFields\Database\Factories\CustomFieldIndexValueFactory;
 
+/**
+ * @property string $id
+ * @property string|null $tenant_id
+ * @property string|null $team_id
+ * @property string $definition_id
+ * @property string $entity_type
+ * @property string $entity_id
+ * @property string|null $value_string
+ * @property int|null $value_integer
+ * @property float|null $value_decimal
+ * @property bool|null $value_boolean
+ * @property string|null $value_date
+ * @property string|null $value_datetime
+ * @property string|null $value_time
+ * @property string|null $value_uuid
+ * @property string|null $value_text
+ * @property array<mixed>|null $value_json
+ * @property Carbon $valid_from
+ * @property Carbon|null $valid_to
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
 class CustomFieldIndexValue extends Model
 {
+    /** @use HasFactory<CustomFieldIndexValueFactory> */
     use HasFactory;
+
     use HasUuids;
 
     protected $guarded = [];
 
+    /** @return Factory<self> */
+    protected static function newFactory(): Factory
+    {
+        return CustomFieldIndexValueFactory::new();
+    }
+
+    #[\Override]
     public function getTable(): string
     {
         return config('custom-fields.tables.index_values', 'custom_field_index_values');
     }
 
+    #[\Override]
     protected function casts(): array
     {
         $scale = config('custom-fields.decimal.scale', 4);
@@ -36,17 +71,32 @@ class CustomFieldIndexValue extends Model
         ];
     }
 
+    /** @return BelongsTo<CustomFieldDefinition, $this> */
     public function definition(): BelongsTo
     {
-        return $this->belongsTo(config('custom-fields.models.definition'), 'definition_id');
+        $definitionClass = config('custom-fields.models.definition');
+
+        if (! is_string($definitionClass) || ! is_a($definitionClass, CustomFieldDefinition::class, true)) {
+            $definitionClass = CustomFieldDefinition::class;
+        }
+
+        return $this->belongsTo($definitionClass, 'definition_id');
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     #[Scope]
     public function active(Builder $query): Builder
     {
         return $query->whereNull('valid_to');
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     #[Scope]
     public function forEntity(Builder $query, string $entityType, string $entityId): Builder
     {

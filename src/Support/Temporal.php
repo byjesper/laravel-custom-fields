@@ -25,7 +25,7 @@ class Temporal
             throw new InvalidArgumentException('Value must be a valid date (YYYY-MM-DD).');
         }
 
-        if ($date === false || $date->format('Y-m-d') !== $value) {
+        if (! $date instanceof CarbonImmutable || $date->format('Y-m-d') !== $value) {
             throw new InvalidArgumentException('Value must be a valid date (YYYY-MM-DD).');
         }
 
@@ -123,6 +123,10 @@ class Temporal
         return ['start' => $start, 'end' => $end];
     }
 
+    /**
+     * @param  array<string, mixed>|null  $validationRules
+     * @param  array<string, mixed>|null  $config
+     */
     public static function validateDefinitionRules(string $fieldType, ?array $validationRules, ?array $config = null): void
     {
         if (! in_array($fieldType, ['date', 'datetime', 'time', 'date_range', 'datetime_range', 'time_range'], true)) {
@@ -171,7 +175,7 @@ class Temporal
 
         $step = self::normalizeStep($step);
 
-        [$hours, $minutes, $seconds] = array_map('intval', explode(':', $value));
+        [$hours, $minutes, $seconds] = array_map(intval(...), explode(':', $value));
         $totalSeconds = ($hours * 3600) + ($minutes * 60) + $seconds;
 
         if ($totalSeconds % ($step * 60) !== 0) {
@@ -223,6 +227,7 @@ class Temporal
         };
     }
 
+    /** @param array<string, mixed> $rule */
     private static function normalizeRelativeBound(array $rule, string $type): string
     {
         if (in_array($type, ['time', 'time_range'], true)) {

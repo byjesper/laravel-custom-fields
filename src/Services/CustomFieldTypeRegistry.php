@@ -8,7 +8,10 @@ use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class CustomFieldTypeRegistry
 {
-    /** @param array<string, CustomFieldTypeHandler> $handlers */
+    /**
+     * @param  array<string, CustomFieldTypeHandler>  $handlers
+     * @param  array<string, string>  $aliases
+     */
     public function __construct(
         protected array $handlers = [],
         protected array $aliases = [],
@@ -62,7 +65,13 @@ class CustomFieldTypeRegistry
 
     public function getIndexColumn(string $type, ?CustomFieldDefinition $definition = null): string
     {
-        $definition ??= new (config('custom-fields.models.definition'))(['field_type' => $type]);
+        if ($definition === null) {
+            $definition = new (config('custom-fields.models.definition'))(['field_type' => $type]);
+
+            if (! $definition instanceof CustomFieldDefinition) {
+                throw new InvalidArgumentException('Configured definition model must extend '.CustomFieldDefinition::class);
+            }
+        }
 
         return $this->get($type)->getIndexColumn($definition);
     }

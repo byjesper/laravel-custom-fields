@@ -10,9 +10,16 @@ use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class CustomFieldSyncService
 {
-    /** @param array<string, mixed> $changedFields @param array<int, string> $deletedFields */
+    /**
+     * @param  array<string, mixed>  $changedFields
+     * @param  array<int, string>  $deletedFields
+     */
     public function syncToIndex(Model $entity, array $changedFields, array $deletedFields): void
     {
+        if (! method_exists($entity, 'getCustomFieldEntityType')) {
+            return;
+        }
+
         $context = app(ContextResolver::class)->forModel($entity);
         $entityType = $entity->getCustomFieldEntityType();
         $entityId = $entity->getKey();
@@ -42,7 +49,11 @@ class CustomFieldSyncService
         });
     }
 
-    /** @return array<string, CustomFieldDefinition> */
+    /**
+     * @param  array<string, mixed>|string|null  $context
+     * @param  array<int, string>  $fieldNames
+     * @return array<string, CustomFieldDefinition>
+     */
     private function resolveDefinitions(array|string|null $context, string $entityType, array $fieldNames): array
     {
         if ($fieldNames === []) {
@@ -78,6 +89,9 @@ class CustomFieldSyncService
             ->update(['valid_to' => $now]);
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     private function insertNewRow(array $context, CustomFieldDefinition $definition, string $entityId, mixed $value, Carbon $now): void
     {
         $registry = app(CustomFieldTypeRegistry::class);

@@ -48,6 +48,9 @@ class CustomFieldQueryBuilder
         return $query;
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     private function buildSubquery(
         QueryBuilder $sub,
         array $context,
@@ -208,6 +211,9 @@ class CustomFieldQueryBuilder
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     private function resolveDefinition(array $context, string $entityType, string $fieldName): mixed
     {
         $definitionClass = config('custom-fields.models.definition');

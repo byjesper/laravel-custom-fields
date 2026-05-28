@@ -2,7 +2,6 @@
     "name": "yezper/laravel-custom-fields",
     "description": "PostgreSQL-backed custom fields for Laravel models.",
     "type": "library",
-    "version": "1.1.0",
     "license": "MIT",
     "require": {
         "php": "^8.4",
@@ -14,12 +13,40 @@
         "tpetry/laravel-postgresql-enhanced": "^3.6"
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.0",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "pestphp/pest-plugin-type-coverage": "^4.0",
+        "phpstan/phpstan": "^2.0",
+        "rector/rector": "^2.0"
+    },
+    "scripts": {
+        "lint": [
+            "rector",
+            "pint --parallel"
+        ],
+        "test:lint": [
+            "rector --dry-run",
+            "pint --parallel --test"
+        ],
+        "test:type:check": "phpstan analyse --ansi --memory-limit=-1",
+        "test:type:coverage": "php -d memory_limit=-1 vendor/bin/pest --type-coverage --min=100",
+        "test:unit": "pest --exclude-group=integration --compact",
+        "test:parallel": "pest --exclude-group=integration --parallel --processes=3",
+        "test:integration": "php -r \"fwrite(STDERR, 'No integration tests are defined yet. See GitHub issue #4.'.PHP_EOL); exit(0);\"",
+        "update:snapshots": "REBUILD_SNAPSHOTS=true pest --update-snapshots",
+        "test": [
+            "@test:lint",
+            "@test:type:check",
+            "@test:unit"
+        ]
     },
     "autoload": {
         "psr-4": {
+            "Yezper\\LaravelCustomFields\\Database\\Factories\\": "database/factories/",
             "Yezper\\LaravelCustomFields\\": "src/"
         }
     },
