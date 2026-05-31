@@ -2,7 +2,7 @@
 
 namespace Yezper\LaravelCustomFields\Models;
 
-use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -29,9 +29,9 @@ use Yezper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
  * @property string|null $group_level_2
  * @property int $sort_order
  * @property bool $is_active
- * @property Carbon $created_at
- * @property Carbon $updated_at
- * @property Carbon|null $deleted_at
+ * @property CarbonInterface $created_at
+ * @property CarbonInterface $updated_at
+ * @property CarbonInterface|null $deleted_at
  */
 class CustomFieldDefinition extends Model
 {

@@ -2,7 +2,7 @@
 
 namespace Yezper\LaravelCustomFields\Models;
 
-use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -29,10 +29,10 @@ use Yezper\LaravelCustomFields\Database\Factories\CustomFieldIndexValueFactory;
  * @property string|null $value_uuid
  * @property string|null $value_text
  * @property array<mixed>|null $value_json
- * @property Carbon $valid_from
- * @property Carbon|null $valid_to
- * @property Carbon $created_at
- * @property Carbon $updated_at
+ * @property CarbonInterface $valid_from
+ * @property CarbonInterface|null $valid_to
+ * @property CarbonInterface $created_at
+ * @property CarbonInterface $updated_at
  */
 class CustomFieldIndexValue extends Model
 {

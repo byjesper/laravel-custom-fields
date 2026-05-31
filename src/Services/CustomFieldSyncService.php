@@ -2,7 +2,7 @@
 
 namespace Yezper\LaravelCustomFields\Services;
 
-use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +78,7 @@ class CustomFieldSyncService
         return $query->get()->keyBy('field_name')->all();
     }
 
-    private function expireActiveRow(string $definitionId, string $entityId, Carbon $now): void
+    private function expireActiveRow(string $definitionId, string $entityId, CarbonInterface $now): void
     {
         $indexValueClass = config('custom-fields.models.index_value');
 
@@ -92,7 +92,7 @@ class CustomFieldSyncService
     /**
      * @param  array<string, mixed>  $context
      */
-    private function insertNewRow(array $context, CustomFieldDefinition $definition, string $entityId, mixed $value, Carbon $now): void
+    private function insertNewRow(array $context, CustomFieldDefinition $definition, string $entityId, mixed $value, CarbonInterface $now): void
     {
         $registry = app(CustomFieldTypeRegistry::class);
         $handler = $registry->get($definition->field_type);
