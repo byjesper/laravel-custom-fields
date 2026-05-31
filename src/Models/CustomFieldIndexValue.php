@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Yezper\LaravelCustomFields\Database\Factories\CustomFieldIndexValueFactory;
+use Yezper\LaravelCustomFields\Scopes\ContextScope;
 
 /**
  * @property string $id
@@ -42,6 +43,15 @@ class CustomFieldIndexValue extends Model
     use HasUuids;
 
     protected $guarded = [];
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        // Values are resolved per query; this only skips registration for single-context installs.
+        if (ContextScope::enabled()) {
+            static::addGlobalScope(new ContextScope);
+        }
+    }
 
     /** @return Factory<self> */
     protected static function newFactory(): Factory

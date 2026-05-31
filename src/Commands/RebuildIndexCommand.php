@@ -5,6 +5,7 @@ namespace Yezper\LaravelCustomFields\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Yezper\LaravelCustomFields\Scopes\ContextScope;
 use Yezper\LaravelCustomFields\Services\CustomFieldSyncService;
 
 #[Description('Rebuild custom field index rows from model custom field value columns.')]
@@ -22,7 +23,7 @@ class RebuildIndexCommand extends Command
             $models = array_intersect_key($models, [$entityType => true]);
         }
 
-        $indexValueClass::query()->delete();
+        $indexValueClass::withoutGlobalScope(ContextScope::class)->delete();
 
         foreach ($models as $type => $modelClass) {
             $this->components->task("Rebuilding {$type}", function () use ($modelClass, $valueColumn): void {

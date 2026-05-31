@@ -11,7 +11,7 @@ class CustomFieldQueryBuilder
     public function applyFilter(Builder $query, string $entityType, string $fieldName, string $operator, mixed $value): Builder
     {
         $context = app(ContextResolver::class)->current()->attributes();
-        $definition = $this->resolveDefinition($context, $entityType, $fieldName);
+        $definition = $this->resolveDefinition($entityType, $fieldName);
 
         if ($definition === null) {
             return $query;
@@ -70,6 +70,7 @@ class CustomFieldQueryBuilder
             ->where("{$indexTable}.definition_id", $definitionId)
             ->whereNull("{$indexTable}.valid_to");
 
+        // This is a raw subquery, so the model-level context scope does not apply.
         foreach ($context as $contextColumn => $contextValue) {
             $sub->where("{$indexTable}.{$contextColumn}", $contextValue);
         }
@@ -211,19 +212,12 @@ class CustomFieldQueryBuilder
         );
     }
 
-    /**
-     * @param  array<string, mixed>  $context
-     */
-    private function resolveDefinition(array $context, string $entityType, string $fieldName): mixed
+    private function resolveDefinition(string $entityType, string $fieldName): mixed
     {
         $definitionClass = config('custom-fields.models.definition');
         $query = $definitionClass::query()
             ->where('entity_type', $entityType)
             ->where('field_name', $fieldName);
-
-        foreach ($context as $column => $value) {
-            $query->where($column, $value);
-        }
 
         return $query->first();
     }
