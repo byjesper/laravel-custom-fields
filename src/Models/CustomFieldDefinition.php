@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Yezper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
+use Yezper\LaravelCustomFields\Scopes\ContextScope;
 
 /**
  * @property string $id
@@ -42,6 +43,15 @@ class CustomFieldDefinition extends Model
     use SoftDeletes;
 
     protected $guarded = [];
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        // Values are resolved per query; this only skips registration for single-context installs.
+        if (ContextScope::enabled()) {
+            static::addGlobalScope(new ContextScope);
+        }
+    }
 
     /** @return Factory<self> */
     protected static function newFactory(): Factory

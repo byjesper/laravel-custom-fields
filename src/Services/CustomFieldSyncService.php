@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Yezper\LaravelCustomFields\Scopes\ContextScope;
 
 class CustomFieldSyncService
 {
@@ -35,7 +36,7 @@ class CustomFieldSyncService
                     continue;
                 }
 
-                $this->expireActiveRow($definition->id, (string) $entityId, $now);
+                $this->expireActiveRow($context->attributes(), $definition->id, (string) $entityId, $now);
                 $this->insertNewRow($context->attributes(), $definition, (string) $entityId, $value, $now);
             }
 
@@ -43,7 +44,7 @@ class CustomFieldSyncService
                 $definition = $definitions[$fieldName] ?? null;
 
                 if ($definition !== null) {
-                    $this->expireActiveRow($definition->id, (string) $entityId, $now);
+                    $this->expireActiveRow($context->attributes(), $definition->id, (string) $entityId, $now);
                 }
             }
         });
@@ -67,7 +68,7 @@ class CustomFieldSyncService
         $context ??= [];
 
         $definitionClass = config('custom-fields.models.definition');
-        $query = $definitionClass::query()
+        $query = $definitionClass::withoutGlobalScope(ContextScope::class)
             ->where('entity_type', $entityType)
             ->whereIn('field_name', $fieldNames);
 
@@ -78,15 +79,23 @@ class CustomFieldSyncService
         return $query->get()->keyBy('field_name')->all();
     }
 
-    private function expireActiveRow(string $definitionId, string $entityId, CarbonInterface $now): void
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function expireActiveRow(array $context, string $definitionId, string $entityId, CarbonInterface $now): void
     {
         $indexValueClass = config('custom-fields.models.index_value');
 
-        $indexValueClass::query()
+        $query = $indexValueClass::withoutGlobalScope(ContextScope::class)
             ->where('definition_id', $definitionId)
             ->where('entity_id', $entityId)
-            ->whereNull('valid_to')
-            ->update(['valid_to' => $now]);
+            ->whereNull('valid_to');
+
+        foreach ($context as $column => $value) {
+            $query->where($column, $value);
+        }
+
+        $query->update(['valid_to' => $now]);
     }
 
     /**

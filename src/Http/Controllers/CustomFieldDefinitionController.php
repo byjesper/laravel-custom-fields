@@ -23,10 +23,6 @@ class CustomFieldDefinitionController extends Controller
 
         $query = $definitionClass::query();
 
-        foreach (app(ContextResolver::class)->current()->attributes() as $column => $value) {
-            $query->where($column, $value);
-        }
-
         if ($request->filled('entity_type')) {
             $query->where('entity_type', $request->string('entity_type'));
         }

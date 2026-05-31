@@ -276,7 +276,7 @@ When enabled, the context column(s) are:
 
 - Added to both the `custom_field_definitions` and `custom_field_index_values` tables
 - Included in unique/composite indexes
-- Automatically applied when resolving definitions and writing index rows
+- Automatically applied when resolving definitions, reading definitions/index values, and writing index rows
 
 The active context is resolved via `ContextResolver`. The default
 `ConfigContextResolver` reads from `config('custom-fields.tenancy.resolver')`
@@ -286,6 +286,18 @@ a service provider:
 ```php
 $this->app->singleton(ContextResolver::class, MyContextResolver::class);
 ```
+
+When tenant or team support is enabled and the active context resolves a value,
+the package models apply a global scope to `CustomFieldDefinition` and
+`CustomFieldIndexValue`. Administrative or cross-context tooling can opt out
+with `withoutGlobalScope(\Yezper\LaravelCustomFields\Scopes\ContextScope::class)`.
+If an enabled tenant or team context cannot be resolved, scoped reads fail closed
+and return no records.
+Console commands, queued jobs, and administrative tooling that read package
+models outside a resolvable request context must set an active context or call
+`withoutGlobalScope(\Yezper\LaravelCustomFields\Scopes\ContextScope::class)`.
+Use database-level isolation such as PostgreSQL RLS as defense-in-depth where
+available.
 
 ## REST API
 
