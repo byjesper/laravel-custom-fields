@@ -105,7 +105,7 @@ class TestCase extends Orchestra
         Schema::dropIfExists('cf_test_organizations');
 
         Schema::create('cf_test_contacts', function (Blueprint $table): void {
-            $table->string('id')->primary();
+            $this->createEntityIdColumn($table);
             $table->string('tenant_id')->nullable();
             $table->string('name')->nullable();
             $table->json('custom_field_values')->nullable();
@@ -113,10 +113,21 @@ class TestCase extends Orchestra
         });
 
         Schema::create('cf_test_organizations', function (Blueprint $table): void {
-            $table->string('id')->primary();
+            $this->createEntityIdColumn($table);
             $table->string('name');
             $table->timestamps();
         });
+    }
+
+    private function createEntityIdColumn(Blueprint $table): void
+    {
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            $table->uuid('id')->primary();
+
+            return;
+        }
+
+        $table->string('id')->primary();
     }
 
     public function usePostgresIntegrationDatabase(): bool
