@@ -7,6 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Tpetry\PostgresqlEnhanced\PostgresqlEnhancedServiceProvider;
 use Yezper\LaravelCustomFields\CustomFieldsServiceProvider;
 use Yezper\LaravelCustomFields\Tests\Fixtures\Contact;
 use Yezper\LaravelCustomFields\Tests\Fixtures\Organization;
@@ -17,6 +18,7 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app): array
     {
         return [
+            PostgresqlEnhancedServiceProvider::class,
             CustomFieldsServiceProvider::class,
         ];
     }
