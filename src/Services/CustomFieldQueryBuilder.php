@@ -109,6 +109,15 @@ class CustomFieldQueryBuilder
             );
         }
 
+        if ($operator === 'in') {
+            $values = is_array($value) ? $value : [$value];
+
+            return array_map(
+                fn (mixed $item): mixed => $sync->formatForColumn($handler->cast($item, $definition), $column),
+                $values,
+            );
+        }
+
         if (in_array($operator, ['range_overlaps', 'range_within'], true)) {
             return $handler->cast($value, $definition);
         }

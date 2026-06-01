@@ -13,18 +13,6 @@ parameters:
 			path: src/Commands/RebuildIndexCommand.php
 
 		-
-			message: '#^Unable to resolve the template type TKey in call to function collect$#'
-			identifier: argument.templateType
-			count: 1
-			path: src/Commands/RebuildIndexCommand.php
-
-		-
-			message: '#^Unable to resolve the template type TValue in call to function collect$#'
-			identifier: argument.templateType
-			count: 1
-			path: src/Commands/RebuildIndexCommand.php
-
-		-
 			message: '#^Trait Yezper\\LaravelCustomFields\\Concerns\\HasCustomFields is used zero times and is not analysed\.$#'
 			identifier: trait.unused
 			count: 1

@@ -402,9 +402,23 @@ composer test:type:coverage  # Type coverage with Pest
 composer update:snapshots    # Update Pest snapshots
 ```
 
-The `composer test` aggregate currently runs the essential subset for #5/#8:
-lint, type-check, and unit tests. Full aggregate enforcement (parallel,
-integration, type-coverage) will come with #4/#7.
+The `composer test` aggregate runs the full package quality gate: lint,
+type-check, type coverage, unit tests, parallel tests, and integration tests.
+
+PostgreSQL-backed integration tests run when the following environment
+variables are present:
+
+```bash
+CUSTOM_FIELDS_INTEGRATION_DB_CONNECTION=pgsql
+CUSTOM_FIELDS_INTEGRATION_DB_HOST=127.0.0.1
+CUSTOM_FIELDS_INTEGRATION_DB_PORT=5432
+CUSTOM_FIELDS_INTEGRATION_DB_DATABASE=custom_fields_test
+CUSTOM_FIELDS_INTEGRATION_DB_USERNAME=postgres
+CUSTOM_FIELDS_INTEGRATION_DB_PASSWORD=postgres
+```
+
+When those variables are absent, PostgreSQL-specific integration tests are
+skipped locally. CI provides a PostgreSQL service and runs them.
 
 ## License
 

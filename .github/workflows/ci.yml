@@ -13,6 +13,20 @@ concurrency:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: custom_fields_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     strategy:
       fail-fast: false
       matrix:
@@ -29,6 +43,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
+          extensions: pdo_pgsql
 
       - name: Validate composer.json
         run: composer validate --strict
@@ -36,11 +51,12 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Run linter checks
-        run: composer test:lint
-
-      - name: Run static analysis
-        run: composer test:type:check
-
-      - name: Run unit tests
-        run: composer test:unit
+      - name: Run test suite
+        run: composer test
+        env:
+          CUSTOM_FIELDS_INTEGRATION_DB_CONNECTION: pgsql
+          CUSTOM_FIELDS_INTEGRATION_DB_HOST: 127.0.0.1
+          CUSTOM_FIELDS_INTEGRATION_DB_PORT: 5432
+          CUSTOM_FIELDS_INTEGRATION_DB_DATABASE: custom_fields_test
+          CUSTOM_FIELDS_INTEGRATION_DB_USERNAME: postgres
+          CUSTOM_FIELDS_INTEGRATION_DB_PASSWORD: postgres

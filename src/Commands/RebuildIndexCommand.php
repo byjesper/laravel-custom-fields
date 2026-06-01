@@ -5,6 +5,7 @@ namespace Yezper\LaravelCustomFields\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 use Yezper\LaravelCustomFields\Scopes\ContextScope;
 use Yezper\LaravelCustomFields\Services\CustomFieldSyncService;
 
@@ -30,8 +31,8 @@ class RebuildIndexCommand extends Command
                 $modelClass::query()
                     ->whereNotNull($valueColumn)
                     ->lazyById()
-                    ->each(function ($model): void {
-                        $values = collect($model->getCustomFieldValues())
+                    ->each(function (Model $model): void {
+                        $values = collect($this->customFieldValuesFor($model))
                             ->map(fn (mixed $wrapper): mixed => is_array($wrapper) ? ($wrapper['value'] ?? null) : $wrapper)
                             ->all();
 
@@ -41,5 +42,15 @@ class RebuildIndexCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /** @return array<string, mixed> */
+    private function customFieldValuesFor(Model $model): array
+    {
+        if (! method_exists($model, 'getCustomFieldValues')) {
+            return [];
+        }
+
+        return $model->getCustomFieldValues();
     }
 }
