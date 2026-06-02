@@ -77,6 +77,24 @@ it('casts date range values into the canonical json shape', function (): void {
         ->toBe(['start' => '2026-06-01', 'end' => '2026-06-30']);
 });
 
+it('applies temporal bounds to both range endpoints', function (): void {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-05-28 12:00:00', 'UTC'));
+
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'booking_window',
+        'field_type' => 'date_range',
+        'validation_rules' => [
+            'min' => ['type' => 'relative', 'anchor' => 'today', 'offset' => 0, 'unit' => 'days'],
+            'max' => ['type' => 'relative', 'anchor' => 'today', 'offset' => 7, 'unit' => 'days'],
+        ],
+    ]);
+
+    (new DateRangeType)->validate(['start' => '2026-05-28', 'end' => '2026-06-04'], $definition);
+
+    expect(fn () => (new DateRangeType)->validate(['start' => '2026-05-28', 'end' => '2026-06-05'], $definition))
+        ->toThrow(InvalidArgumentException::class);
+});
+
 it('supports explicitly allowed overnight time ranges', function (): void {
     $definition = new CustomFieldDefinition([
         'field_name' => 'availability',
@@ -89,8 +107,23 @@ it('supports explicitly allowed overnight time ranges', function (): void {
         ->toBe(['start' => '22:00:00', 'end' => '06:00:00']);
 });
 
+it('rejects overnight time ranges by default', function (): void {
+    $definition = new CustomFieldDefinition([
+        'field_name' => 'availability',
+        'field_type' => 'time_range',
+        'validation_rules' => [],
+    ]);
+
+    expect(fn () => (new TimeRangeType)->cast(['start' => '22:00', 'end' => '06:00'], $definition))
+        ->toThrow(InvalidArgumentException::class);
+});
+
 it('rejects malformed temporal definition rules', function (): void {
     expect(fn () => Temporal::validateDefinitionRules('date', [
         'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -1, 'unit' => 'days'],
+    ]))->toThrow(InvalidArgumentException::class);
+
+    expect(fn () => Temporal::validateDefinitionRules('time', [
+        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -1, 'unit' => 'hours'],
     ]))->toThrow(InvalidArgumentException::class);
 });
