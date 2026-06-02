@@ -31,7 +31,8 @@ table. Optionally scoped by tenant and/or team.
   updating per-entity values.
 - **Built-in query builder helper** — apply filters against the index table
   with operators (`=`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `like`, `contains`,
-  `range`, `range_contains`, `range_overlaps`, `range_within`).
+  `range`, `range_contains`, `range_overlaps`, `range_within`, `is_null`,
+  `is_not_null`).
 
 ## Requirements
 
@@ -152,20 +153,43 @@ $contact->getCustomFieldValue('lifetime_value'); // 1234.50
 ### 5. Filter on a custom field
 
 ```php
-use Yezper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
-
-$query = Contact::query();
-
-app(CustomFieldQueryBuilder::class)
-    ->applyFilter($query, 'contact', 'lifetime_value', '>=', 1000);
-
-$query->get();
+Contact::query()
+    ->whereCustomField('lifetime_value', '>=', 1000)
+    ->whereCustomField('segment', 'vip') // shorthand for =
+    ->get();
 ```
 
 Multiple filters at once:
 
 ```php
-app(CustomFieldQueryBuilder::class)->applyFilters($query, 'contact', [
+Contact::query()
+    ->whereCustomFields([
+        'lifetime_value' => ['>=', 1000],
+        'segment' => ['in', ['vip', 'gold']],
+        'active' => true, // bare values use =
+    ])
+    ->get();
+```
+
+In shorthand filters, a two-item list whose first item is a supported operator
+is treated as `[operator, value]`. Use the normalized shape below when you need
+an equality comparison against a list value that starts with an operator string.
+
+Use explicit null operators instead of bare null values:
+
+```php
+Contact::query()
+    ->whereCustomField('archived_at', 'is_null')
+    ->get();
+```
+
+The lower-level service still accepts the normalized filter shape, which is
+useful for generated code or API payloads:
+
+```php
+use Yezper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
+
+app(CustomFieldQueryBuilder::class)->applyFilters(Contact::query(), 'contact', [
     ['field' => 'lifetime_value', 'operator' => '>=',  'value' => 1000],
     ['field' => 'segment',        'operator' => 'in',  'value' => ['vip', 'gold']],
 ]);

@@ -2,9 +2,11 @@
 
 namespace Yezper\LaravelCustomFields\Concerns;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Yezper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
 use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
 
 trait HasCustomFields
@@ -68,6 +70,89 @@ trait HasCustomFields
         }
 
         throw new RuntimeException('Model '.static::class.' must set $customFieldEntityType or be mapped in custom-fields.entities.models.');
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeWhereCustomField(Builder $query, string $field, mixed $operator = null, mixed $value = null, string $boolean = 'and'): Builder
+    {
+        return $this->applyCustomFieldScope($query, $field, $operator, $value, func_num_args() >= 4, $boolean);
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeOrWhereCustomField(Builder $query, string $field, mixed $operator = null, mixed $value = null): Builder
+    {
+        return $this->applyCustomFieldScope($query, $field, $operator, $value, func_num_args() >= 4, 'or');
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  array<array-key, mixed>  $filters
+     * @return Builder<static>
+     */
+    public function scopeWhereCustomFields(Builder $query, array $filters, string $boolean = 'and'): Builder
+    {
+        return app(CustomFieldQueryBuilder::class)->applyFilters(
+            $query,
+            $this->getCustomFieldEntityType(),
+            $filters,
+            $boolean,
+        );
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  array<array-key, mixed>  $filters
+     * @return Builder<static>
+     */
+    public function scopeOrWhereCustomFields(Builder $query, array $filters): Builder
+    {
+        return $this->scopeWhereCustomFields($query, $filters, 'or');
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    private function applyCustomFieldScope(Builder $query, string $field, mixed $operator, mixed $value, bool $hasExplicitValue, string $boolean): Builder
+    {
+        [$operator, $value] = $this->normalizeCustomFieldScopeArguments($field, $operator, $value, $hasExplicitValue);
+
+        return app(CustomFieldQueryBuilder::class)->applyFilter(
+            $query,
+            $this->getCustomFieldEntityType(),
+            $field,
+            $operator,
+            $value,
+            $boolean,
+        );
+    }
+
+    /** @return array{0: string, 1: mixed} */
+    private function normalizeCustomFieldScopeArguments(string $field, mixed $operator, mixed $value, bool $hasExplicitValue): array
+    {
+        if (! $hasExplicitValue && $operator === null) {
+            throw new \InvalidArgumentException("Custom field filter [{$field}] cannot use bare null; use ['is_null'] or ['is_not_null'].");
+        }
+
+        if (! $hasExplicitValue) {
+            if (in_array($operator, ['is_null', 'is_not_null'], true)) {
+                return [(string) $operator, null];
+            }
+
+            return ['=', $operator];
+        }
+
+        if ($operator === null) {
+            throw new \InvalidArgumentException("Custom field filter [{$field}] must include an operator.");
+        }
+
+        return [(string) $operator, $value];
     }
 
     public function validateCustomFields(array $data): void
