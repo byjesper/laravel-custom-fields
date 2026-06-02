@@ -118,12 +118,26 @@ it('rejects overnight time ranges by default', function (): void {
         ->toThrow(InvalidArgumentException::class);
 });
 
-it('rejects malformed temporal definition rules', function (): void {
-    expect(fn () => Temporal::validateDefinitionRules('date', [
-        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -1, 'unit' => 'days'],
-    ]))->toThrow(InvalidArgumentException::class);
+it('accepts negative relative offsets for temporal definition rules', function (): void {
+    Temporal::validateDefinitionRules('date', [
+        'min' => ['type' => 'relative', 'anchor' => 'today', 'offset' => -1, 'unit' => 'days'],
+    ]);
 
+    Temporal::validateDefinitionRules('datetime', [
+        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -2, 'unit' => 'hours'],
+    ]);
+
+    expect(true)->toBeTrue();
+});
+
+it('rejects relative date bounds with invalid anchors', function (): void {
+    expect(fn () => Temporal::validateDefinitionRules('date', [
+        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => 1, 'unit' => 'days'],
+    ]))->toThrow(InvalidArgumentException::class);
+});
+
+it('rejects relative bounds on time fields', function (): void {
     expect(fn () => Temporal::validateDefinitionRules('time', [
-        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => -1, 'unit' => 'hours'],
+        'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => 1, 'unit' => 'hours'],
     ]))->toThrow(InvalidArgumentException::class);
 });
