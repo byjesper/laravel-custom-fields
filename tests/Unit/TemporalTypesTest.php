@@ -136,6 +136,12 @@ it('rejects relative date bounds with invalid anchors', function (): void {
     ]))->toThrow(InvalidArgumentException::class);
 });
 
+it('rejects relative temporal bounds with non-integer offsets', function (): void {
+    expect(fn () => Temporal::validateDefinitionRules('date', [
+        'min' => ['type' => 'relative', 'anchor' => 'today', 'offset' => 1.5, 'unit' => 'days'],
+    ]))->toThrow(InvalidArgumentException::class);
+});
+
 it('rejects relative bounds on time fields', function (): void {
     expect(fn () => Temporal::validateDefinitionRules('time', [
         'min' => ['type' => 'relative', 'anchor' => 'now', 'offset' => 1, 'unit' => 'hours'],
