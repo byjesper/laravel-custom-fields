@@ -243,9 +243,10 @@ Time fields support fixed bounds and optional step validation:
 ],
 ```
 
-Range fields store a `start` / `end` JSON object in `value_json`. `time_range`
-disallows overnight ranges by default; set `config.allow_overnight` to `true`
-when ranges like `22:00` → `06:00` should be valid.
+Range fields store a `start` / `end` JSON object in `value_json`, and temporal
+`min` / `max` rules are applied to both endpoints. `time_range` disallows
+overnight ranges by default; set `config.allow_overnight` to `true` when ranges
+like `22:00` → `06:00` should be valid.
 
 ### Custom types
 
