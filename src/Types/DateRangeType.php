@@ -1,11 +1,11 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Types;
+namespace ByJesper\LaravelCustomFields\Types;
 
 use Illuminate\Validation\ValidationException;
-use Yezper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Support\Temporal;
+use ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Support\Temporal;
 
 class DateRangeType implements CustomFieldTypeHandler
 {

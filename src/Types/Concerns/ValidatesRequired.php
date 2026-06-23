@@ -1,9 +1,9 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Types\Concerns;
+namespace ByJesper\LaravelCustomFields\Types\Concerns;
 
 use Illuminate\Validation\ValidationException;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 trait ValidatesRequired
 {

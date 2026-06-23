@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Validation\ValidationException;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Tests\Fixtures\Contact;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
 
 beforeEach(function (): void {
     $this->resetSqliteDatabase();

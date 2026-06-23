@@ -1,18 +1,18 @@
 <?php
 
-namespace Yezper\LaravelCustomFields;
+namespace ByJesper\LaravelCustomFields;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
-use Yezper\LaravelCustomFields\Commands\InstallCommand;
-use Yezper\LaravelCustomFields\Commands\RebuildIndexCommand;
-use Yezper\LaravelCustomFields\Commands\SetupTeamsCommand;
-use Yezper\LaravelCustomFields\Commands\SetupTenancyCommand;
-use Yezper\LaravelCustomFields\Observers\CustomFieldIndexObserver;
-use Yezper\LaravelCustomFields\Services\ConfigContextResolver;
-use Yezper\LaravelCustomFields\Services\ContextResolver;
-use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use ByJesper\LaravelCustomFields\Commands\InstallCommand;
+use ByJesper\LaravelCustomFields\Commands\RebuildIndexCommand;
+use ByJesper\LaravelCustomFields\Commands\SetupTeamsCommand;
+use ByJesper\LaravelCustomFields\Commands\SetupTenancyCommand;
+use ByJesper\LaravelCustomFields\Observers\CustomFieldIndexObserver;
+use ByJesper\LaravelCustomFields\Services\ConfigContextResolver;
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
+use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
 
 class CustomFieldsServiceProvider extends ServiceProvider
 {

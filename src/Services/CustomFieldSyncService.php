@@ -1,13 +1,13 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Services;
+namespace ByJesper\LaravelCustomFields\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Scopes\ContextScope;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 
 class CustomFieldSyncService
 {

@@ -1,13 +1,13 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Concerns;
+namespace ByJesper\LaravelCustomFields\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
-use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
+use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
 
 trait HasCustomFields
 {

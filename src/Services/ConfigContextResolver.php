@@ -1,10 +1,10 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Services;
+namespace ByJesper\LaravelCustomFields\Services;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Support\Context;
+use ByJesper\LaravelCustomFields\Support\Context;
 
 class ConfigContextResolver implements ContextResolver
 {

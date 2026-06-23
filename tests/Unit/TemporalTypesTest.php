@@ -1,13 +1,13 @@
 <?php
 
 use Carbon\CarbonImmutable;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Support\Temporal;
-use Yezper\LaravelCustomFields\Types\DateRangeType;
-use Yezper\LaravelCustomFields\Types\DateTimeType;
-use Yezper\LaravelCustomFields\Types\DateType;
-use Yezper\LaravelCustomFields\Types\TimeRangeType;
-use Yezper\LaravelCustomFields\Types\TimeType;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Support\Temporal;
+use ByJesper\LaravelCustomFields\Types\DateRangeType;
+use ByJesper\LaravelCustomFields\Types\DateTimeType;
+use ByJesper\LaravelCustomFields\Types\DateType;
+use ByJesper\LaravelCustomFields\Types\TimeRangeType;
+use ByJesper\LaravelCustomFields\Types\TimeType;
 
 afterEach(function (): void {
     CarbonImmutable::setTestNow();

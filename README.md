@@ -44,7 +44,7 @@ table. Optionally scoped by tenant and/or team.
 ## Installation
 
 ```bash
-composer require yezper/laravel-custom-fields
+composer require byjesper/laravel-custom-fields
 ```
 
 Publish config and migrations:
@@ -94,7 +94,7 @@ In `config/custom-fields.php`:
 
 ```php
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Concerns\HasCustomFields;
+use ByJesper\LaravelCustomFields\Concerns\HasCustomFields;
 
 class Contact extends Model
 {
@@ -125,7 +125,7 @@ Definitions are stored as Eloquent models, so you can seed or create them
 programmatically:
 
 ```php
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 CustomFieldDefinition::create([
     'entity_type'      => 'contact',
@@ -187,7 +187,7 @@ The lower-level service still accepts the normalized filter shape, which is
 useful for generated code or API payloads:
 
 ```php
-use Yezper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
+use ByJesper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
 
 app(CustomFieldQueryBuilder::class)->applyFilters(Contact::query(), 'contact', [
     ['field' => 'lifetime_value', 'operator' => '>=',  'value' => 1000],
@@ -250,7 +250,7 @@ like `22:00` → `06:00` should be valid.
 
 ### Custom types
 
-Implement `Yezper\LaravelCustomFields\Contracts\CustomFieldTypeHandler` and add
+Implement `ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler` and add
 the class to `custom-fields.types.handlers`.
 
 ## Conditional visibility
@@ -267,7 +267,7 @@ the class to `custom-fields.types.handlers`.
 
 Supported operators: `eq`, `neq`, `in`, `notIn`, `truthy`, `falsy`. Evaluation
 happens in the consuming UI layer (see
-[`yezper/laravel-custom-fields-filament`](https://packagist.org/packages/yezper/laravel-custom-fields-filament)).
+[`byjesper/laravel-custom-fields-filament`](https://packagist.org/packages/byjesper/laravel-custom-fields-filament)).
 
 ## Multi-tenancy and teams
 
@@ -315,12 +315,12 @@ $this->app->singleton(ContextResolver::class, MyContextResolver::class);
 When tenant or team support is enabled and the active context resolves a value,
 the package models apply a global scope to `CustomFieldDefinition` and
 `CustomFieldIndexValue`. Administrative or cross-context tooling can opt out
-with `withoutGlobalScope(\Yezper\LaravelCustomFields\Scopes\ContextScope::class)`.
+with `withoutGlobalScope(\ByJesper\LaravelCustomFields\Scopes\ContextScope::class)`.
 If an enabled tenant or team context cannot be resolved, scoped reads fail closed
 and return no records.
 Console commands, queued jobs, and administrative tooling that read package
 models outside a resolvable request context must set an active context or call
-`withoutGlobalScope(\Yezper\LaravelCustomFields\Scopes\ContextScope::class)`.
+`withoutGlobalScope(\ByJesper\LaravelCustomFields\Scopes\ContextScope::class)`.
 Use database-level isolation such as PostgreSQL RLS as defense-in-depth where
 available.
 
@@ -402,7 +402,7 @@ If they drift, run `custom-fields:rebuild-index`.
 
 For a ready-made Filament v5 admin UI (definition CRUD, form/table column
 generators, conditional-visibility validation), install
-[`yezper/laravel-custom-fields-filament`](https://packagist.org/packages/yezper/laravel-custom-fields-filament).
+[`byjesper/laravel-custom-fields-filament`](https://packagist.org/packages/byjesper/laravel-custom-fields-filament).
 
 ## Development
 

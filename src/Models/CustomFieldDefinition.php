@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Models;
+namespace ByJesper\LaravelCustomFields\Models;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Yezper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
-use Yezper\LaravelCustomFields\Scopes\ContextScope;
+use ByJesper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 
 /**
  * @property string $id

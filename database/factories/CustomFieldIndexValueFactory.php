@@ -1,10 +1,10 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Database\Factories;
+namespace ByJesper\LaravelCustomFields\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
 
 /**
  * @extends Factory<CustomFieldIndexValue>

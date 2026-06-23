@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Tests;
+namespace ByJesper\LaravelCustomFields\Tests;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Tpetry\PostgresqlEnhanced\PostgresqlEnhancedServiceProvider;
-use Yezper\LaravelCustomFields\CustomFieldsServiceProvider;
-use Yezper\LaravelCustomFields\Tests\Fixtures\Contact;
-use Yezper\LaravelCustomFields\Tests\Fixtures\Organization;
+use ByJesper\LaravelCustomFields\CustomFieldsServiceProvider;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Organization;
 
 class TestCase extends Orchestra
 {

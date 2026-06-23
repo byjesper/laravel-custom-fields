@@ -5,11 +5,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Yezper\LaravelCustomFields\Concerns\HasCustomFields;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Models\CustomFieldIndexValue;
-use Yezper\LaravelCustomFields\Services\ContextResolver;
-use Yezper\LaravelCustomFields\Support\Context;
+use ByJesper\LaravelCustomFields\Concerns\HasCustomFields;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
+use ByJesper\LaravelCustomFields\Support\Context;
 
 it('wipes stale index rows during rebuild when context-enabled console reads fail closed', function (): void {
     configureRebuildIndexInMemoryDatabase();

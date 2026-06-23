@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Commands;
+namespace ByJesper\LaravelCustomFields\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;

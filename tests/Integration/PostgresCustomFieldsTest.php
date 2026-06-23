@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Models\CustomFieldIndexValue;
-use Yezper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
-use Yezper\LaravelCustomFields\Tests\Fixtures\Contact;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use ByJesper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
 
 beforeEach(function (): void {
     if (! $this->usePostgresIntegrationDatabase()) {

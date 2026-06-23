@@ -1,9 +1,9 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Observers;
+namespace ByJesper\LaravelCustomFields\Observers;
 
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Services\CustomFieldSyncService;
+use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 
 class CustomFieldIndexObserver
 {

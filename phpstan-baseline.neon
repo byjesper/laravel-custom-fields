@@ -13,7 +13,7 @@ parameters:
 			path: src/Commands/RebuildIndexCommand.php
 
 		-
-			message: '#^Trait Yezper\\LaravelCustomFields\\Concerns\\HasCustomFields is used zero times and is not analysed\.$#'
+			message: '#^Trait ByJesper\\LaravelCustomFields\\Concerns\\HasCustomFields is used zero times and is not analysed\.$#'
 			identifier: trait.unused
 			count: 1
 			path: src/Concerns/HasCustomFields.php
@@ -37,25 +37,25 @@ parameters:
 			path: src/Observers/CustomFieldIndexObserver.php
 
 		-
-			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			message: '#^Method ByJesper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Services/CustomFieldQueryBuilder.php
 
 		-
-			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			message: '#^Method ByJesper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Services/CustomFieldQueryBuilder.php
 
 		-
-			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilters\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			message: '#^Method ByJesper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilters\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Services/CustomFieldQueryBuilder.php
 
 		-
-			message: '#^Method Yezper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilters\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			message: '#^Method ByJesper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilters\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Services/CustomFieldQueryBuilder.php

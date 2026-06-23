@@ -1,12 +1,12 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Http\Controllers;
+namespace ByJesper\LaravelCustomFields\Http\Controllers;
 
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
-use Yezper\LaravelCustomFields\Http\Requests\UpdateCustomFieldsRequest;
-use Yezper\LaravelCustomFields\Services\CustomFieldSyncService;
+use ByJesper\LaravelCustomFields\Http\Requests\UpdateCustomFieldsRequest;
+use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 
 class CustomFieldValueController extends Controller
 {

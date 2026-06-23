@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Tests\Fixtures;
+namespace ByJesper\LaravelCustomFields\Tests\Fixtures;
 
 use Illuminate\Database\Eloquent\Model;
 

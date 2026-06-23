@@ -1,10 +1,10 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Http\Resources;
+namespace ByJesper\LaravelCustomFields\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 /**
  * @mixin CustomFieldDefinition

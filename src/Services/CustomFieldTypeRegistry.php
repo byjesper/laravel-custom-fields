@@ -1,10 +1,10 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Services;
+namespace ByJesper\LaravelCustomFields\Services;
 
 use InvalidArgumentException;
-use Yezper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class CustomFieldTypeRegistry
 {

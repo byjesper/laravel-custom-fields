@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Support;
+namespace ByJesper\LaravelCustomFields\Support;
 
 class OptionLabelResolver
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Types;
+namespace ByJesper\LaravelCustomFields\Types;
 
 class EnumType extends SelectType
 {

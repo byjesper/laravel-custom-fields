@@ -1,9 +1,9 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Services;
+namespace ByJesper\LaravelCustomFields\Services;
 
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Support\Context;
+use ByJesper\LaravelCustomFields\Support\Context;
 
 interface ContextResolver
 {

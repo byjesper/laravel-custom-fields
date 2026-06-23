@@ -1,13 +1,13 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Http\Requests;
+namespace ByJesper\LaravelCustomFields\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use InvalidArgumentException;
-use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
-use Yezper\LaravelCustomFields\Support\Temporal;
+use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use ByJesper\LaravelCustomFields\Support\Temporal;
 
 class UpdateCustomFieldDefinitionRequest extends FormRequest
 {

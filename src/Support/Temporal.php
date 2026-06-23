@@ -1,11 +1,11 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Support;
+namespace ByJesper\LaravelCustomFields\Support;
 
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class Temporal
 {

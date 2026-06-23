@@ -1,5 +1,5 @@
 {
-    "name": "yezper/laravel-custom-fields",
+    "name": "byjesper/laravel-custom-fields",
     "description": "PostgreSQL-backed custom fields for Laravel models.",
     "type": "library",
     "license": "MIT",
@@ -49,19 +49,19 @@
     },
     "autoload": {
         "psr-4": {
-            "Yezper\\LaravelCustomFields\\Database\\Factories\\": "database/factories/",
-            "Yezper\\LaravelCustomFields\\": "src/"
+            "ByJesper\\LaravelCustomFields\\Database\\Factories\\": "database/factories/",
+            "ByJesper\\LaravelCustomFields\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Yezper\\LaravelCustomFields\\Tests\\": "tests/"
+            "ByJesper\\LaravelCustomFields\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Yezper\\LaravelCustomFields\\CustomFieldsServiceProvider"
+                "ByJesper\\LaravelCustomFields\\CustomFieldsServiceProvider"
             ]
         }
     },

@@ -1,11 +1,11 @@
 <?php
 
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Models\CustomFieldIndexValue;
-use Yezper\LaravelCustomFields\Scopes\ContextScope;
-use Yezper\LaravelCustomFields\Services\ContextResolver;
-use Yezper\LaravelCustomFields\Support\Context;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
+use ByJesper\LaravelCustomFields\Support\Context;
 
 beforeEach(function (): void {
     config()->set('custom-fields.tenancy.enabled', false);

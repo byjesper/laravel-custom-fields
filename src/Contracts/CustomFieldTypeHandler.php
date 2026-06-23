@@ -1,8 +1,8 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Contracts;
+namespace ByJesper\LaravelCustomFields\Contracts;
 
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 interface CustomFieldTypeHandler
 {

@@ -1,24 +1,24 @@
 <?php
 
-use Yezper\LaravelCustomFields\Http\Controllers\CustomFieldDefinitionController;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Models\CustomFieldIndexValue;
-use Yezper\LaravelCustomFields\Services\ConfigContextResolver;
-use Yezper\LaravelCustomFields\Types\BooleanType;
-use Yezper\LaravelCustomFields\Types\DateRangeType;
-use Yezper\LaravelCustomFields\Types\DateTimeRangeType;
-use Yezper\LaravelCustomFields\Types\DateTimeType;
-use Yezper\LaravelCustomFields\Types\DateType;
-use Yezper\LaravelCustomFields\Types\DecimalType;
-use Yezper\LaravelCustomFields\Types\IntegerType;
-use Yezper\LaravelCustomFields\Types\JsonType;
-use Yezper\LaravelCustomFields\Types\MultiSelectType;
-use Yezper\LaravelCustomFields\Types\RelationshipType;
-use Yezper\LaravelCustomFields\Types\SelectType;
-use Yezper\LaravelCustomFields\Types\StringType;
-use Yezper\LaravelCustomFields\Types\TextType;
-use Yezper\LaravelCustomFields\Types\TimeRangeType;
-use Yezper\LaravelCustomFields\Types\TimeType;
+use ByJesper\LaravelCustomFields\Http\Controllers\CustomFieldDefinitionController;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use ByJesper\LaravelCustomFields\Services\ConfigContextResolver;
+use ByJesper\LaravelCustomFields\Types\BooleanType;
+use ByJesper\LaravelCustomFields\Types\DateRangeType;
+use ByJesper\LaravelCustomFields\Types\DateTimeRangeType;
+use ByJesper\LaravelCustomFields\Types\DateTimeType;
+use ByJesper\LaravelCustomFields\Types\DateType;
+use ByJesper\LaravelCustomFields\Types\DecimalType;
+use ByJesper\LaravelCustomFields\Types\IntegerType;
+use ByJesper\LaravelCustomFields\Types\JsonType;
+use ByJesper\LaravelCustomFields\Types\MultiSelectType;
+use ByJesper\LaravelCustomFields\Types\RelationshipType;
+use ByJesper\LaravelCustomFields\Types\SelectType;
+use ByJesper\LaravelCustomFields\Types\StringType;
+use ByJesper\LaravelCustomFields\Types\TextType;
+use ByJesper\LaravelCustomFields\Types\TimeRangeType;
+use ByJesper\LaravelCustomFields\Types\TimeType;
 
 return [
     'models' => [

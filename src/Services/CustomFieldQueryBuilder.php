@@ -1,11 +1,11 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Services;
+namespace ByJesper\LaravelCustomFields\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use InvalidArgumentException;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class CustomFieldQueryBuilder
 {

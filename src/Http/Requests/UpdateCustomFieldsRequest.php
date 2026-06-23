@@ -1,6 +1,6 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Http\Requests;
+namespace ByJesper\LaravelCustomFields\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 

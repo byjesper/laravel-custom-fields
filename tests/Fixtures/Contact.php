@@ -1,9 +1,9 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Tests\Fixtures;
+namespace ByJesper\LaravelCustomFields\Tests\Fixtures;
 
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Concerns\HasCustomFields;
+use ByJesper\LaravelCustomFields\Concerns\HasCustomFields;
 
 class Contact extends Model
 {

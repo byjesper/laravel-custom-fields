@@ -1,16 +1,16 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Http\Controllers;
+namespace ByJesper\LaravelCustomFields\Http\Controllers;
 
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
-use Yezper\LaravelCustomFields\Http\Requests\StoreCustomFieldDefinitionRequest;
-use Yezper\LaravelCustomFields\Http\Requests\UpdateCustomFieldDefinitionRequest;
-use Yezper\LaravelCustomFields\Http\Resources\CustomFieldDefinitionResource;
-use Yezper\LaravelCustomFields\Services\ContextResolver;
+use ByJesper\LaravelCustomFields\Http\Requests\StoreCustomFieldDefinitionRequest;
+use ByJesper\LaravelCustomFields\Http\Requests\UpdateCustomFieldDefinitionRequest;
+use ByJesper\LaravelCustomFields\Http\Resources\CustomFieldDefinitionResource;
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
 
 class CustomFieldDefinitionController extends Controller
 {

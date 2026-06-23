@@ -1,13 +1,13 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Commands;
+namespace ByJesper\LaravelCustomFields\Commands;
 
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
-use Yezper\LaravelCustomFields\Scopes\ContextScope;
-use Yezper\LaravelCustomFields\Services\CustomFieldSyncService;
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
+use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 
 #[Description('Rebuild custom field index rows from model custom field value columns.')]
 #[Signature('custom-fields:rebuild-index {--entity-type=}')]

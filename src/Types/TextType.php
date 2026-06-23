@@ -1,8 +1,8 @@
 <?php
 
-namespace Yezper\LaravelCustomFields\Types;
+namespace ByJesper\LaravelCustomFields\Types;
 
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class TextType extends StringType
 {

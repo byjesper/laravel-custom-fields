@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Validation\ValidationException;
-use Yezper\LaravelCustomFields\Models\CustomFieldDefinition;
-use Yezper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
 
 it('registers built in field types and aliases enum to select', function (): void {
     $registry = app(CustomFieldTypeRegistry::class);
