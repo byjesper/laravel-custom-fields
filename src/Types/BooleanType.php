@@ -2,10 +2,10 @@
 
 namespace ByJesper\LaravelCustomFields\Types;
 
-use InvalidArgumentException;
 use ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Types\Concerns\ValidatesRequired;
+use InvalidArgumentException;
 
 class BooleanType implements CustomFieldTypeHandler
 {

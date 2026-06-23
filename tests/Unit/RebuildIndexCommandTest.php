@@ -1,15 +1,15 @@
 <?php
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use ByJesper\LaravelCustomFields\Concerns\HasCustomFields;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
 use ByJesper\LaravelCustomFields\Services\ContextResolver;
 use ByJesper\LaravelCustomFields\Support\Context;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 it('wipes stale index rows during rebuild when context-enabled console reads fail closed', function (): void {
     configureRebuildIndexInMemoryDatabase();

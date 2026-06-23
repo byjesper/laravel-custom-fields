@@ -2,11 +2,11 @@
 
 namespace ByJesper\LaravelCustomFields\Types;
 
-use Illuminate\Database\Eloquent\Model;
-use InvalidArgumentException;
 use ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Types\Concerns\ValidatesRequired;
+use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
 
 class RelationshipType implements CustomFieldTypeHandler
 {

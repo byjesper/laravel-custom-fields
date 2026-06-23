@@ -2,6 +2,8 @@
 
 namespace ByJesper\LaravelCustomFields\Models;
 
+use ByJesper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,8 +13,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use ByJesper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory;
-use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 
 /**
  * @property string $id

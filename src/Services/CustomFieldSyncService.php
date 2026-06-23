@@ -2,12 +2,12 @@
 
 namespace ByJesper\LaravelCustomFields\Services;
 
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
-use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 
 class CustomFieldSyncService
 {

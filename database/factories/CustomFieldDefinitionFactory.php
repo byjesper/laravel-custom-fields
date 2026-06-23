@@ -2,8 +2,8 @@
 
 namespace ByJesper\LaravelCustomFields\Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<CustomFieldDefinition>

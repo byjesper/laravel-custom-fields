@@ -2,9 +2,9 @@
 
 namespace ByJesper\LaravelCustomFields\Services;
 
+use ByJesper\LaravelCustomFields\Support\Context;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
-use ByJesper\LaravelCustomFields\Support\Context;
 
 class ConfigContextResolver implements ContextResolver
 {

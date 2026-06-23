@@ -2,10 +2,10 @@
 
 namespace ByJesper\LaravelCustomFields\Support;
 
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
-use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class Temporal
 {

@@ -2,12 +2,12 @@
 
 namespace ByJesper\LaravelCustomFields\Http\Requests;
 
+use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use ByJesper\LaravelCustomFields\Support\Temporal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use InvalidArgumentException;
-use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
-use ByJesper\LaravelCustomFields\Support\Temporal;
 
 class StoreCustomFieldDefinitionRequest extends FormRequest
 {

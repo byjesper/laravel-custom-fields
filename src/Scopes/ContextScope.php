@@ -2,10 +2,10 @@
 
 namespace ByJesper\LaravelCustomFields\Scopes;
 
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
-use ByJesper\LaravelCustomFields\Services\ContextResolver;
 
 /** @implements Scope<Model> */
 class ContextScope implements Scope

@@ -1,6 +1,5 @@
 <?php
 
-use Carbon\CarbonImmutable;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Support\Temporal;
 use ByJesper\LaravelCustomFields\Types\DateRangeType;
@@ -8,6 +7,7 @@ use ByJesper\LaravelCustomFields\Types\DateTimeType;
 use ByJesper\LaravelCustomFields\Types\DateType;
 use ByJesper\LaravelCustomFields\Types\TimeRangeType;
 use ByJesper\LaravelCustomFields\Types\TimeType;
+use Carbon\CarbonImmutable;
 
 afterEach(function (): void {
     CarbonImmutable::setTestNow();

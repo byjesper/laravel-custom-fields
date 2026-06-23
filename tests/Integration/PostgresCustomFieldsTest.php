@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
 use ByJesper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
 use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function (): void {
     if (! $this->usePostgresIntegrationDatabase()) {

@@ -2,15 +2,15 @@
 
 namespace ByJesper\LaravelCustomFields\Tests;
 
+use ByJesper\LaravelCustomFields\CustomFieldsServiceProvider;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Organization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Tpetry\PostgresqlEnhanced\PostgresqlEnhancedServiceProvider;
-use ByJesper\LaravelCustomFields\CustomFieldsServiceProvider;
-use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
-use ByJesper\LaravelCustomFields\Tests\Fixtures\Organization;
 
 class TestCase extends Orchestra
 {

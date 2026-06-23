@@ -2,10 +2,10 @@
 
 namespace ByJesper\LaravelCustomFields\Services;
 
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use InvalidArgumentException;
-use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 class CustomFieldQueryBuilder
 {

@@ -2,12 +2,12 @@
 
 namespace ByJesper\LaravelCustomFields\Commands;
 
+use ByJesper\LaravelCustomFields\Scopes\ContextScope;
+use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
-use ByJesper\LaravelCustomFields\Scopes\ContextScope;
-use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 
 #[Description('Rebuild custom field index rows from model custom field value columns.')]
 #[Signature('custom-fields:rebuild-index {--entity-type=}')]

@@ -2,10 +2,10 @@
 
 namespace ByJesper\LaravelCustomFields\Types;
 
-use Illuminate\Validation\ValidationException;
 use ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Support\Temporal;
+use Illuminate\Validation\ValidationException;
 
 class DateTimeRangeType implements CustomFieldTypeHandler
 {

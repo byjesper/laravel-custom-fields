@@ -2,9 +2,6 @@
 
 namespace ByJesper\LaravelCustomFields;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\ServiceProvider;
 use ByJesper\LaravelCustomFields\Commands\InstallCommand;
 use ByJesper\LaravelCustomFields\Commands\RebuildIndexCommand;
 use ByJesper\LaravelCustomFields\Commands\SetupTeamsCommand;
@@ -13,6 +10,9 @@ use ByJesper\LaravelCustomFields\Observers\CustomFieldIndexObserver;
 use ByJesper\LaravelCustomFields\Services\ConfigContextResolver;
 use ByJesper\LaravelCustomFields\Services\ContextResolver;
 use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
 
 class CustomFieldsServiceProvider extends ServiceProvider
 {

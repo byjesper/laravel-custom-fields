@@ -2,9 +2,9 @@
 
 namespace ByJesper\LaravelCustomFields\Services;
 
-use InvalidArgumentException;
 use ByJesper\LaravelCustomFields\Contracts\CustomFieldTypeHandler;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use InvalidArgumentException;
 
 class CustomFieldTypeRegistry
 {

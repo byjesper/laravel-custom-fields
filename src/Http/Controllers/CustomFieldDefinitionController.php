@@ -2,15 +2,15 @@
 
 namespace ByJesper\LaravelCustomFields\Http\Controllers;
 
+use ByJesper\LaravelCustomFields\Http\Requests\StoreCustomFieldDefinitionRequest;
+use ByJesper\LaravelCustomFields\Http\Requests\UpdateCustomFieldDefinitionRequest;
+use ByJesper\LaravelCustomFields\Http\Resources\CustomFieldDefinitionResource;
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
-use ByJesper\LaravelCustomFields\Http\Requests\StoreCustomFieldDefinitionRequest;
-use ByJesper\LaravelCustomFields\Http\Requests\UpdateCustomFieldDefinitionRequest;
-use ByJesper\LaravelCustomFields\Http\Resources\CustomFieldDefinitionResource;
-use ByJesper\LaravelCustomFields\Services\ContextResolver;
 
 class CustomFieldDefinitionController extends Controller
 {

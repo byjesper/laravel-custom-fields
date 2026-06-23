@@ -1,5 +1,10 @@
 <?php
 
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use ByJesper\LaravelCustomFields\Services\ContextResolver;
+use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
+use ByJesper\LaravelCustomFields\Support\Context;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -7,11 +12,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
-use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
-use ByJesper\LaravelCustomFields\Services\ContextResolver;
-use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
-use ByJesper\LaravelCustomFields\Support\Context;
 
 it('accepts mutable or immutable framework dates when syncing index rows', function (): void {
     $service = new ReflectionClass(CustomFieldSyncService::class);

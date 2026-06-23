@@ -2,9 +2,9 @@
 
 namespace ByJesper\LaravelCustomFields\Http\Resources;
 
+use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 
 /**
  * @mixin CustomFieldDefinition

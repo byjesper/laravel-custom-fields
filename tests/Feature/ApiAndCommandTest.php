@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
 use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function (): void {
     $this->resetSqliteDatabase();

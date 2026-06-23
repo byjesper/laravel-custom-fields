@@ -2,8 +2,8 @@
 
 namespace ByJesper\LaravelCustomFields\Types\Concerns;
 
-use Illuminate\Validation\ValidationException;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use Illuminate\Validation\ValidationException;
 
 trait ValidatesRequired
 {

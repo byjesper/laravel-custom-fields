@@ -2,12 +2,12 @@
 
 namespace ByJesper\LaravelCustomFields\Concerns;
 
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Validation\ValidationException;
-use RuntimeException;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Services\CustomFieldQueryBuilder;
 use ByJesper\LaravelCustomFields\Services\CustomFieldTypeRegistry;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 trait HasCustomFields
 {

@@ -2,9 +2,9 @@
 
 namespace ByJesper\LaravelCustomFields\Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
 use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<CustomFieldIndexValue>

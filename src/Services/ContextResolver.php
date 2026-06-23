@@ -2,8 +2,8 @@
 
 namespace ByJesper\LaravelCustomFields\Services;
 
-use Illuminate\Database\Eloquent\Model;
 use ByJesper\LaravelCustomFields\Support\Context;
+use Illuminate\Database\Eloquent\Model;
 
 interface ContextResolver
 {
