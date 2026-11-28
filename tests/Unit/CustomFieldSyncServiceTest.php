@@ -5,41 +5,41 @@ use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
 use ByJesper\LaravelCustomFields\Services\ContextResolver;
 use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 use ByJesper\LaravelCustomFields\Support\Context;
-use Carbon\Carbon;
+use ByJesper\LaravelCustomFields\Tests\Fixtures\Contact;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Date;
 
-it('accepts mutable or immutable framework dates when syncing index rows', function (): void {
-    $service = new ReflectionClass(CustomFieldSyncService::class);
-    $expireActiveRowType = $service->getMethod('expireActiveRow')->getParameters()[3]->getType()?->getName();
-    $insertNewRowType = $service->getMethod('insertNewRow')->getParameters()[4]->getType()?->getName();
+beforeEach(function (): void {
+    $this->resetSqliteDatabase();
+    $this->createCustomFieldTables();
+    $this->createEntityTables();
+});
 
-    expect($expireActiveRowType)
-        ->toBe(CarbonInterface::class)
-        ->and($insertNewRowType)
-        ->toBe(CarbonInterface::class)
-        ->and(is_a(Carbon::class, $expireActiveRowType, true))
-        ->toBeTrue()
-        ->and(is_a(CarbonImmutable::class, $expireActiveRowType, true))
-        ->toBeTrue()
-        ->and(is_a(Carbon::class, $insertNewRowType, true))
-        ->toBeTrue()
-        ->and(is_a(CarbonImmutable::class, $insertNewRowType, true))
-        ->toBeTrue();
+afterEach(function (): void {
+    Date::useDefault();
+});
+
+it('syncs index rows when the application uses immutable dates', function (): void {
+    Date::use(CarbonImmutable::class);
+
+    createSyncDefinition('plan');
+
+    $contact = Contact::query()->create(['id' => 'contact-a']);
+    $contact->setCustomFieldValue('plan', 'gold');
+    $contact->save();
+    $contact->setCustomFieldValue('plan', 'silver');
+    $contact->save();
+
+    expect(activeSyncValues('contact-a'))->toBe(['plan' => 'silver'])
+        ->and(CustomFieldIndexValue::query()->whereNotNull('valid_to')->pluck('value_string')->all())->toBe(['gold']);
 });
 
 it('syncs with the model context when the current context differs', function (): void {
-    configureCustomFieldSyncInMemoryDatabase();
-
     config()->set('custom-fields.tenancy.enabled', true);
     config()->set('custom-fields.teams.enabled', false);
 
     Model::clearBootedModels();
-    createCustomFieldSyncTables();
 
     app()->bind(ContextResolver::class, fn (): ContextResolver => new class implements ContextResolver
     {
@@ -54,119 +54,124 @@ it('syncs with the model context when the current context differs', function ():
         }
     });
 
-    $definition = CustomFieldDefinition::withoutGlobalScopes()->create([
-        'id' => '018f11f2-7ad2-72f1-9ea1-1867d37a1111',
-        'tenant_id' => 'tenant-a',
-        'entity_type' => 'contacts',
-        'field_name' => 'plan',
-        'field_label' => ['en' => 'Plan'],
-        'field_type' => 'string',
-        'config' => [],
-        'validation_rules' => [],
-        'conditional_visibility' => null,
-        'default_value' => null,
-        'group_level_1' => null,
-        'group_level_2' => null,
-        'sort_order' => 0,
-        'is_active' => true,
-    ]);
+    $definition = createSyncDefinition('plan', ['tenant_id' => 'tenant-a']);
+    createSyncDefinition('plan', ['tenant_id' => 'tenant-b']);
 
     CustomFieldIndexValue::withoutGlobalScopes()->create([
-        'id' => '018f11f2-7ad2-72f1-9ea1-1867d37a2222',
         'tenant_id' => 'tenant-a',
         'definition_id' => $definition->id,
-        'entity_type' => 'contacts',
-        'entity_id' => '018f11f2-7ad2-72f1-9ea1-1867d37a3333',
+        'entity_type' => 'contact',
+        'entity_id' => 'contact-a',
         'value_string' => 'old',
         'valid_from' => now()->subMinute(),
         'valid_to' => null,
     ]);
 
-    $entity = new class(['id' => '018f11f2-7ad2-72f1-9ea1-1867d37a3333', 'tenant_id' => 'tenant-a']) extends Model
-    {
-        public $incrementing = false;
+    $contact = Contact::withoutEvents(fn (): Contact => Contact::query()->create([
+        'id' => 'contact-a',
+        'tenant_id' => 'tenant-a',
+        'custom_field_values' => ['plan' => ['value' => 'new']],
+    ]));
 
-        protected $guarded = [];
-
-        protected $keyType = 'string';
-
-        public function getCustomFieldEntityType(): string
-        {
-            return 'contacts';
-        }
-    };
-
-    app(CustomFieldSyncService::class)->syncToIndex($entity, ['plan' => 'new'], []);
+    app(CustomFieldSyncService::class)->syncToIndex($contact);
 
     $rows = CustomFieldIndexValue::withoutGlobalScopes()
         ->orderBy('value_string')
-        ->get(['value_string', 'valid_to']);
+        ->get(['tenant_id', 'definition_id', 'value_string', 'valid_to']);
 
     expect($rows)->toHaveCount(2)
         ->and($rows[0]->value_string)->toBe('new')
+        ->and($rows[0]->tenant_id)->toBe('tenant-a')
+        ->and($rows[0]->definition_id)->toBe($definition->id)
         ->and($rows[0]->valid_to)->toBeNull()
         ->and($rows[1]->value_string)->toBe('old')
         ->and($rows[1]->valid_to)->not->toBeNull();
 });
 
-function configureCustomFieldSyncInMemoryDatabase(): void
-{
-    config()->set('database.default', 'sqlite');
-    config()->set('database.connections.sqlite', [
-        'driver' => 'sqlite',
-        'database' => ':memory:',
-        'prefix' => '',
-        'foreign_key_constraints' => false,
-    ]);
+it('indexes the stored values when syncs run in a different order than the writes', function (): void {
+    createSyncDefinition('plan');
 
-    DB::purge('sqlite');
-    DB::reconnect('sqlite');
+    Contact::query()->create(['id' => 'contact-a']);
+
+    $first = Contact::query()->findOrFail('contact-a');
+    $second = Contact::query()->findOrFail('contact-a');
+
+    Contact::withoutEvents(function () use ($first, $second): void {
+        $first->setCustomFieldValue('plan', 'first');
+        $first->save();
+        $second->setCustomFieldValue('plan', 'second');
+        $second->save();
+    });
+
+    $sync = app(CustomFieldSyncService::class);
+    $sync->syncToIndex($second);
+    $sync->syncToIndex($first);
+
+    expect(activeSyncValues('contact-a'))->toBe(['plan' => 'second'])
+        ->and(CustomFieldIndexValue::query()->count())->toBe(1);
+});
+
+it('only rewrites the index rows whose stored value differs', function (): void {
+    createSyncDefinition('plan');
+    createSyncDefinition('nickname');
+    createSyncDefinition('region');
+
+    $contact = Contact::query()->create(['id' => 'contact-a', 'custom_field_values' => [
+        'plan' => ['value' => 'gold'],
+        'nickname' => ['value' => null],
+        'region' => ['value' => 'north'],
+        'undefined' => ['value' => 'ignored'],
+    ]]);
+
+    $untouched = CustomFieldIndexValue::query()->whereIn('value_string', ['gold'])->orWhereNull('value_string')->pluck('id')->sort()->values()->all();
+
+    $contact->update(['name' => 'Renamed']);
+    app(CustomFieldSyncService::class)->syncToIndex($contact);
+
+    expect(CustomFieldIndexValue::query()->count())->toBe(3)
+        ->and(CustomFieldIndexValue::query()->whereNotNull('valid_to')->exists())->toBeFalse();
+
+    $contact->update(['custom_field_values' => [
+        'plan' => ['value' => 'gold'],
+        'nickname' => ['value' => null],
+        'undefined' => ['value' => 'ignored'],
+    ]]);
+
+    expect(activeSyncValues('contact-a'))->toBe(['nickname' => null, 'plan' => 'gold'])
+        ->and(CustomFieldIndexValue::query()->whereNull('valid_to')->pluck('id')->sort()->values()->all())->toBe($untouched)
+        ->and(CustomFieldIndexValue::query()->whereNotNull('valid_to')->pluck('value_string')->all())->toBe(['north']);
+
+    $contact->setCustomFieldValue('nickname', 'Bee');
+    $contact->save();
+
+    expect(activeSyncValues('contact-a'))->toBe(['nickname' => 'Bee', 'plan' => 'gold'])
+        ->and(CustomFieldIndexValue::query()->count())->toBe(4);
+});
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function createSyncDefinition(string $fieldName, array $attributes = []): CustomFieldDefinition
+{
+    return CustomFieldDefinition::withoutGlobalScopes()->create(array_merge([
+        'entity_type' => 'contact',
+        'field_name' => $fieldName,
+        'field_label' => ['en' => $fieldName],
+        'field_type' => 'string',
+    ], $attributes));
 }
 
-function createCustomFieldSyncTables(): void
+/**
+ * @return array<string, string|null>
+ */
+function activeSyncValues(string $entityId): array
 {
-    Schema::dropIfExists('custom_field_index_values');
-    Schema::dropIfExists('custom_field_definitions');
-
-    Schema::create('custom_field_definitions', function (Blueprint $table): void {
-        $table->string('id')->primary();
-        $table->string('tenant_id')->nullable();
-        $table->string('team_id')->nullable();
-        $table->string('entity_type');
-        $table->string('field_name');
-        $table->json('field_label');
-        $table->string('field_type');
-        $table->json('config')->nullable();
-        $table->json('validation_rules')->nullable();
-        $table->json('conditional_visibility')->nullable();
-        $table->json('default_value')->nullable();
-        $table->string('group_level_1')->nullable();
-        $table->string('group_level_2')->nullable();
-        $table->integer('sort_order')->default(0);
-        $table->boolean('is_active')->default(true);
-        $table->timestamps();
-        $table->softDeletes();
-    });
-
-    Schema::create('custom_field_index_values', function (Blueprint $table): void {
-        $table->string('id')->primary();
-        $table->string('tenant_id')->nullable();
-        $table->string('team_id')->nullable();
-        $table->string('definition_id');
-        $table->string('entity_type');
-        $table->string('entity_id');
-        $table->string('value_string')->nullable();
-        $table->text('value_text')->nullable();
-        $table->integer('value_integer')->nullable();
-        $table->decimal('value_decimal')->nullable();
-        $table->boolean('value_boolean')->nullable();
-        $table->date('value_date')->nullable();
-        $table->dateTime('value_datetime')->nullable();
-        $table->time('value_time')->nullable();
-        $table->string('value_uuid')->nullable();
-        $table->json('value_json')->nullable();
-        $table->dateTime('valid_from');
-        $table->dateTime('valid_to')->nullable();
-        $table->timestamps();
-    });
+    return CustomFieldIndexValue::withoutGlobalScopes()
+        ->with(['definition' => fn ($query) => $query->withoutGlobalScopes()])
+        ->where('entity_id', $entityId)
+        ->whereNull('valid_to')
+        ->get()
+        ->mapWithKeys(fn (CustomFieldIndexValue $row): array => [$row->definition->field_name => $row->value_string])
+        ->sortKeys()
+        ->all();
 }

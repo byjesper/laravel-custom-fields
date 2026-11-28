@@ -3,7 +3,6 @@
 namespace ByJesper\LaravelCustomFields\Http\Controllers;
 
 use ByJesper\LaravelCustomFields\Http\Requests\UpdateCustomFieldsRequest;
-use ByJesper\LaravelCustomFields\Services\CustomFieldSyncService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -28,8 +27,6 @@ class CustomFieldValueController extends Controller
                 ->map(fn (mixed $value): array => ['value' => $value])
                 ->all(),
         ]);
-
-        app(CustomFieldSyncService::class)->syncToIndex($record, $customFields, []);
 
         return response()->json(['message' => 'Custom fields updated.']);
     }

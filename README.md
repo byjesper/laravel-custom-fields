@@ -396,7 +396,14 @@ Wire policies in config:
 
 The JSONB column on the parent model is the source of truth. The index table
 is a derived, queryable projection synced via the `CustomFieldIndexObserver`.
-If they drift, run `custom-fields:rebuild-index`.
+
+Each sync locks the parent row, re-reads its stored values and rewrites only the
+index rows that differ, so concurrent saves of the same model converge on the
+last committed values. The sync runs after the model's own write: wrap the save
+in a transaction if the two must commit together. If they drift anyway (for
+example after writing the column with a query that bypasses model events), run
+`custom-fields:rebuild-index`, or call
+`app(CustomFieldSyncService::class)->syncToIndex($model)` for a single model.
 
 ## Companion package
 

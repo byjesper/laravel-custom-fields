@@ -31,26 +31,10 @@ class RebuildIndexCommand extends Command
                 $modelClass::query()
                     ->whereNotNull($valueColumn)
                     ->lazyById()
-                    ->each(function (Model $model): void {
-                        $values = collect($this->customFieldValuesFor($model))
-                            ->map(fn (mixed $wrapper): mixed => is_array($wrapper) ? ($wrapper['value'] ?? null) : $wrapper)
-                            ->all();
-
-                        app(CustomFieldSyncService::class)->syncToIndex($model, $values, []);
-                    });
+                    ->each(fn (Model $model) => app(CustomFieldSyncService::class)->syncToIndex($model));
             });
         }
 
         return self::SUCCESS;
-    }
-
-    /** @return array<string, mixed> */
-    private function customFieldValuesFor(Model $model): array
-    {
-        if (! method_exists($model, 'getCustomFieldValues')) {
-            return [];
-        }
-
-        return $model->getCustomFieldValues();
     }
 }
