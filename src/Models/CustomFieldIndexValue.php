@@ -6,6 +6,7 @@ use ByJesper\LaravelCustomFields\Database\Factories\CustomFieldIndexValueFactory
 use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -35,14 +36,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface $created_at
  * @property CarbonInterface $updated_at
  */
+#[Unguarded]
 class CustomFieldIndexValue extends Model
 {
     /** @use HasFactory<CustomFieldIndexValueFactory> */
     use HasFactory;
 
     use HasUuids;
-
-    protected $guarded = [];
 
     #[\Override]
     protected static function booted(): void

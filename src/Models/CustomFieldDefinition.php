@@ -6,6 +6,7 @@ use ByJesper\LaravelCustomFields\Database\Factories\CustomFieldDefinitionFactory
 use ByJesper\LaravelCustomFields\Scopes\ContextScope;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonInterface $updated_at
  * @property CarbonInterface|null $deleted_at
  */
+#[Unguarded]
 class CustomFieldDefinition extends Model
 {
     /** @use HasFactory<CustomFieldDefinitionFactory> */
@@ -41,8 +43,6 @@ class CustomFieldDefinition extends Model
 
     use HasUuids;
     use SoftDeletes;
-
-    protected $guarded = [];
 
     #[\Override]
     protected static function booted(): void

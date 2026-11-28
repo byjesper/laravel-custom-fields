@@ -7,7 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-28
+
+### Fixed
+
+- The index no longer diverges from a model's custom field values under
+  concurrent saves. The sync now locks the parent row, re-reads its stored
+  values and diffs them against the active index rows, instead of diffing the
+  in-memory values captured before the save. A swallowed unique violation could
+  previously abort the sync's PostgreSQL transaction and silently discard it,
+  and two saves could be indexed in the opposite order to their writes
+  ([#21](https://github.com/byjesper/laravel-custom-fields/issues/21)).
+- The observer no longer keeps a `custom_field_old_values` container binding,
+  which grew by one entry per created model in long-running workers.
+
 ### Changed
+
+- **Breaking:** `CustomFieldSyncService::syncToIndex()` now takes only the
+  model: `syncToIndex($model)`. It reads the values to index from the database,
+  so the `$changedFields` and `$deletedFields` arguments are gone.
+- Active index rows for fields that are no longer present in the model's
+  values, or whose definition has been deleted, are expired on the next sync.
 
 - `composer test` no longer runs the unit suite twice. `test:unit` and
   `test:parallel` select exactly the same tests — the only difference is serial

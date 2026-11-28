@@ -3,69 +3,128 @@
 namespace ByJesper\LaravelCustomFields\Services;
 
 use ByJesper\LaravelCustomFields\Models\CustomFieldDefinition;
+use ByJesper\LaravelCustomFields\Models\CustomFieldIndexValue;
 use ByJesper\LaravelCustomFields\Scopes\ContextScope;
-use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\DB;
 
 class CustomFieldSyncService
 {
     /**
-     * @param  array<string, mixed>  $changedFields
-     * @param  array<int, string>  $deletedFields
+     * Make the active index rows match the entity's stored custom field values.
+     *
+     * The values are re-read under a row lock rather than taken from the given
+     * instance, so concurrent or out-of-order calls all converge on the stored state.
      */
-    public function syncToIndex(Model $entity, array $changedFields, array $deletedFields): void
+    public function syncToIndex(Model $entity): void
     {
         if (! method_exists($entity, 'getCustomFieldEntityType')) {
             return;
         }
 
-        $context = app(ContextResolver::class)->forModel($entity);
+        $context = app(ContextResolver::class)->forModel($entity)->attributes();
         $entityType = $entity->getCustomFieldEntityType();
-        $entityId = $entity->getKey();
-        $now = now();
+        $entityId = (string) $entity->getKey();
 
-        DB::transaction(function () use ($context, $entityType, $entityId, $changedFields, $deletedFields, $now): void {
-            $definitions = $this->resolveDefinitions($context->attributes(), $entityType, array_merge(array_keys($changedFields), $deletedFields));
+        $entity->getConnection()->transaction(function () use ($entity, $context, $entityType, $entityId): void {
+            $values = $this->lockAndReadValues($entity);
+            $indexedDefinitionIds = $this->activeRows($context, $entityType, $entityId)->pluck('definition_id')->all();
 
-            foreach ($changedFields as $fieldName => $value) {
+            if ($values === [] && $indexedDefinitionIds === []) {
+                return;
+            }
+
+            $definitions = $this->resolveDefinitions($context, $entityType, array_keys($values));
+            $now = now();
+            $currentDefinitionIds = [];
+
+            foreach ($values as $fieldName => $value) {
                 $definition = $definitions[$fieldName] ?? null;
 
                 if ($definition === null) {
                     continue;
                 }
 
-                $this->expireActiveRow($context->attributes(), $definition->id, (string) $entityId, $now);
-                $this->insertNewRow($context->attributes(), $definition, (string) $entityId, $value, $now);
-            }
+                $currentDefinitionIds[] = $definition->id;
+                $column = app(CustomFieldTypeRegistry::class)->get($definition->field_type)->getIndexColumn($definition);
+                $row = $this->newRow($context, $definition, $entityId, $column, $value);
 
-            foreach ($deletedFields as $fieldName) {
-                $definition = $definitions[$fieldName] ?? null;
+                if (in_array($definition->id, $indexedDefinitionIds, true)) {
+                    // The database compares, so the stored value needs no PHP-side normalisation.
+                    $expired = $this->activeRows($context, $entityType, $entityId)
+                        ->where('definition_id', $definition->id)
+                        ->whereNot(fn (Builder $query) => $query->whereNullSafeEquals($column, $row->getAttributes()[$column]))
+                        ->update(['valid_to' => $now]);
 
-                if ($definition !== null) {
-                    $this->expireActiveRow($context->attributes(), $definition->id, (string) $entityId, $now);
+                    if ($expired === 0) {
+                        continue;
+                    }
                 }
+
+                $row->setAttribute('valid_from', $now)->save();
             }
+
+            $this->activeRows($context, $entityType, $entityId)
+                ->whereNotIn('definition_id', $currentDefinitionIds)
+                ->update(['valid_to' => $now]);
         });
     }
 
     /**
-     * @param  array<string, mixed>|string|null  $context
+     * @return array<string, mixed>
+     */
+    private function lockAndReadValues(Model $entity): array
+    {
+        $stored = $entity->newQueryWithoutScopes()
+            ->whereKey($entity->getKey())
+            ->lockForUpdate()
+            ->first()
+            ?->getAttribute(config('custom-fields.value_column', 'custom_field_values'));
+
+        if (is_string($stored)) {
+            $stored = json_decode($stored, true);
+        }
+
+        $values = [];
+
+        foreach (is_array($stored) ? $stored : [] as $fieldName => $wrapper) {
+            $values[(string) $fieldName] = is_array($wrapper) ? ($wrapper['value'] ?? null) : $wrapper;
+        }
+
+        return $values;
+    }
+
+    /**
+     * @param  array<string, string>  $context
+     * @return Builder<CustomFieldIndexValue>
+     */
+    private function activeRows(array $context, string $entityType, string $entityId): Builder
+    {
+        /** @var class-string<CustomFieldIndexValue> $indexValueClass */
+        $indexValueClass = config('custom-fields.models.index_value');
+
+        $query = $indexValueClass::withoutGlobalScope(ContextScope::class)
+            ->where('entity_type', $entityType)
+            ->where('entity_id', $entityId)
+            ->whereNull('valid_to');
+
+        foreach ($context as $column => $value) {
+            $query->where($column, $value);
+        }
+
+        return $query;
+    }
+
+    /**
+     * @param  array<string, string>  $context
      * @param  array<int, string>  $fieldNames
      * @return array<string, CustomFieldDefinition>
      */
-    private function resolveDefinitions(array|string|null $context, string $entityType, array $fieldNames): array
+    private function resolveDefinitions(array $context, string $entityType, array $fieldNames): array
     {
         if ($fieldNames === []) {
             return [];
         }
-
-        if (is_string($context)) {
-            $context = [config('custom-fields.tenancy.column', 'tenant_id') => $context];
-        }
-
-        $context ??= [];
 
         $definitionClass = config('custom-fields.models.definition');
         $query = $definitionClass::withoutGlobalScope(ContextScope::class)
@@ -80,49 +139,22 @@ class CustomFieldSyncService
     }
 
     /**
-     * @param  array<string, mixed>  $context
+     * @param  array<string, string>  $context
      */
-    private function expireActiveRow(array $context, string $definitionId, string $entityId, CarbonInterface $now): void
+    private function newRow(array $context, CustomFieldDefinition $definition, string $entityId, string $column, mixed $value): CustomFieldIndexValue
     {
+        $casted = app(CustomFieldTypeRegistry::class)->get($definition->field_type)->cast($value, $definition);
+
+        /** @var class-string<CustomFieldIndexValue> $indexValueClass */
         $indexValueClass = config('custom-fields.models.index_value');
 
-        $query = $indexValueClass::withoutGlobalScope(ContextScope::class)
-            ->where('definition_id', $definitionId)
-            ->where('entity_id', $entityId)
-            ->whereNull('valid_to');
-
-        foreach ($context as $column => $value) {
-            $query->where($column, $value);
-        }
-
-        $query->update(['valid_to' => $now]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $context
-     */
-    private function insertNewRow(array $context, CustomFieldDefinition $definition, string $entityId, mixed $value, CarbonInterface $now): void
-    {
-        $registry = app(CustomFieldTypeRegistry::class);
-        $handler = $registry->get($definition->field_type);
-        $column = $handler->getIndexColumn($definition);
-        $casted = $handler->cast($value, $definition);
-
-        $attributes = array_merge($context, [
+        return new $indexValueClass(array_merge($context, [
             'definition_id' => $definition->id,
             'entity_type' => $definition->entity_type,
             'entity_id' => $entityId,
-            'valid_from' => $now,
             'valid_to' => null,
-        ]);
-
-        $attributes[$column] = $this->formatForColumn($casted, $column);
-
-        try {
-            config('custom-fields.models.index_value')::create($attributes);
-        } catch (UniqueConstraintViolationException) {
-            //
-        }
+            $column => $this->formatForColumn($casted, $column),
+        ]));
     }
 
     public function formatForColumn(mixed $value, string $column): mixed

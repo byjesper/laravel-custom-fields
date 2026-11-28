@@ -31,12 +31,6 @@ parameters:
 			path: src/Http/Controllers/CustomFieldValueController.php
 
 		-
-			message: '#^Unable to resolve the template type TInstance in call to method Illuminate\\Container\\Container\:\:instance\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: src/Observers/CustomFieldIndexObserver.php
-
-		-
 			message: '#^Method ByJesper\\LaravelCustomFields\\Services\\CustomFieldQueryBuilder\:\:applyFilter\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
